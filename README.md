@@ -28,7 +28,7 @@ Instead of simply flying at a fixed altitude, FLYTIMIZER asks:
 * 🚁 Drone presets (DJI Mini 3 / 4K / 4 Pro / 5 Pro, Air 3 / 3S, Mavic 3 Classic / 4 Pro, Neo 2, Flip, Avata 2, Matrice 300 RTK; Autel EVO Nano+ / Lite+ / II Pro V3; Parrot ANAFI Ai; Potensic Atom 2; Skydio X10) or custom drone parameters
 * 📦 **Delivery** missions (different payload on the way back) or **photo / inspection** round trips
 * ⛰️ **Terrain following**: heights are above the ground, using Copernicus GLO-90 elevation
-* 🏙️ **Buildings slow the wind** (beta): along the route, the forecast wind at each height is scaled by how much the buildings around it shelter it, from a model trained on CFD simulations and checked against weather stations in four cities; used for the flight times and battery, never to loosen the gust and crosswind checks
+* 🏙️ **Buildings slow the wind** (beta): along the route, the forecast wind at each height is scaled by how much the buildings around it shelter it, from a model trained on CFD simulations and checked against weather stations in four cities; used for the flight times, the battery and the gust and crosswind checks; a folded-away table in the result compares the plans with the U-Net model (the wind at each point, where OpenStreetMap has the buildings) and with the area model only
 * 🗼 **Wind beside towers**: along the route the gust and crosswind checks allow for stronger wind beside tall buildings, and the route keeps further away when even that is too much for the drone
 * 🏢 Clearance above mapped buildings, or a detour around ones too tall to climb over; where OpenStreetMap has no height for a building, the average building height around it from the EU's Global Human Settlement Layer (GHS-BUILT-H, 2018) is used instead of a guess
 * 🏫 Detours around restricted and sensitive sites from OpenStreetMap: schools, kindergartens, hospitals, playgrounds, nursing homes, universities, power facilities, airports, heliports, prisons, embassies and military sites; sites that aren't no-fly zones under the local rules (schools, hospitals, playgrounds…) can be switched off in **Restricted areas**
@@ -218,7 +218,10 @@ Jerusalem, Tokyo and Singapore, where it comes closer to the measured
 wind than the forecast alone. It also gives the wind low down where the
 drone takes off and lands, funnelled between buildings or sheltered by
 them, and warns when the gusts there may reach the drone's wind rating.
-The gust and crosswind checks never take the wind below the forecast.
+Where OpenStreetMap has the buildings, the wind at each point comes from
+a model trained on the U-Net's value at that very point; elsewhere from
+an area model (the neighbourhood average). The result's Details can
+compare the plans with each.
 
 Future versions may incorporate local wind effects around buildings, terrain and urban structures.
 

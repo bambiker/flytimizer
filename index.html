@@ -336,6 +336,9 @@ details.more > summary{
   width: fit-content;
 }
 details.more > summary:hover{ color: var(--ink); }
+table.model-compare{ border-collapse: collapse; margin: 4px 0 6px; font-size: 13px; }
+table.model-compare th, table.model-compare td{ text-align: left; padding: 2px 10px 2px 0; font-weight: normal; }
+table.model-compare thead th{ color: var(--muted); }
 details.result-details{
   border-top: 1px solid var(--line);
   margin-top: 14px;
@@ -1371,6 +1374,10 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
     <p class="hint" id="rulesInfo" style="display:none; margin-bottom:10px"></p>
     <p class="hint" id="terrainInfo" style="display:none"></p>
     <p class="hint" id="urbanWindInfo" style="display:none"></p>
+    <details class="more" id="modelCompare" hidden>
+      <summary>Compare building-wind models</summary>
+      <div class="field-note" id="modelCompareBody"></div>
+    </details>
     <p class="hint" id="buildingInfo" style="display:none"></p>
     <p class="hint" id="hazardInfo" style="display:none"></p>
     <p class="hint" id="peopleInfo" style="display:none"></p>
@@ -1397,6 +1404,13 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   <details class="panel" id="whatsNew">
     <summary>What's new</summary>
     <div class="disclosure-body">
+      <p class="changelog-date">30 Nov 2026</p>
+      <ul>
+        <li><b>Compare building-wind models</b>: under Details, a small
+        table shows the plans with the U-Net model (the wind at each point,
+        where OpenStreetMap has the buildings) next to the area model only
+        (the neighbourhood average).</li>
+      </ul>
       <p class="changelog-date">14 Nov 2026</p>
       <ul>
         <li><b>Photo flights carry no payload</b>: the camera is part of the
@@ -1674,8 +1688,8 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   <!-- Bump data-updated (and the What's new list) on every release.
        If the GitHub repo is reachable, the latest commit date
        replaces it automatically when it's newer. -->
-  <p class="updated" id="lastUpdated" data-updated="2026-11-14">
-    Updated <time id="lastUpdatedDate" datetime="2026-11-14">14 Nov 2026</time>
+  <p class="updated" id="lastUpdated" data-updated="2026-11-30">
+    Updated <time id="lastUpdatedDate" datetime="2026-11-30">30 Nov 2026</time>
   </p>
 
   <script>
