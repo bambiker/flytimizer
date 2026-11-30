@@ -244,7 +244,7 @@ export function renderTowerWind(t, kept){
     var one = t.count === 1;
     text = (one ? 'A tall building (' + fmtLen(t.maxHeight) + ') stands' : t.count + ' tall buildings (up to ' + fmtLen(t.maxHeight) + ') stand') +
       ' close to the route. The wind can speed up and gust round ' + (one ? 'it' : 'them') + ', so from the ground to ' +
-      fmtLen(t.maxHeight + t.above) + ' beside ' + (one ? 'it' : 'them') + ' the gust and crosswind checks allow for wind ' + t.factor + '× the forecast.';
+      fmtLen(t.maxHeight + t.above) + ' beside ' + (one ? 'it' : 'them') + ' the gust and crosswind checks allow for wind up to ' + t.factor + '× the wind there.';
   }
   if (kept.length){
     var far = Math.max.apply(null, kept.map(function(k){ return k.distM; }));
@@ -253,6 +253,29 @@ export function renderTowerWind(t, kept){
       (kept.length === 1 ? 'it' : 'them') + '.';
   }
   el.textContent = text;
+}
+
+// The plans with the U-Net model (the wind at each point, where
+// OpenStreetMap has the buildings) next to the area model only (the
+// neighbourhood average from GHSL), on the same route. c: the engine's
+// modelCompare, or null when there's only one model to go by.
+export function renderModelCompare(c){
+  var box = document.getElementById('modelCompare');
+  var body = document.getElementById('modelCompareBody');
+  if (!box || !body) return;
+  box.hidden = !c;
+  if (!c) return;
+  function cell(p){
+    return p ? formatDuration(p.time) + ' · ' + fmtPct(p.batt) + ' · ' + fmtLen(p.hOut) + (p.hBack !== p.hOut ? ' / ' + fmtLen(p.hBack) : '')
+      : 'no safe height';
+  }
+  var rows = [['Fastest', 'fast'], ['Least battery', 'eco']].filter(function(r){ return c.fine[r[1]] || c.area[r[1]]; }).map(function(r){
+    return '<tr><th scope="row">' + r[0] + '</th><td>' + cell(c.fine[r[1]]) + '</td><td>' + cell(c.area[r[1]]) + '</td></tr>';
+  }).join('');
+  body.innerHTML = '<table class="model-compare"><thead><tr><th></th><th scope="col">U-Net model</th><th scope="col">Area model only</th></tr></thead><tbody>' +
+    rows + '</tbody></table>' +
+    'The same route with the building effect on the wind from the U-Net model (the wind at each point, where OpenStreetMap has the buildings) ' +
+    'and from the area model only (the neighbourhood average). Time · battery · height out / back. The plans above use the U-Net model.';
 }
 
 // One line on what the buildings along the route do to the wind.
@@ -269,8 +292,8 @@ export function renderUrbanWindInfo(urban, on){
     var i30 = urban.heights.indexOf(30), iTop = urban.heights.length - 1;
     el.textContent = 'Buildings along the route: the wind is about ' + pctLabel(urban.factor[i30 >= 0 ? i30 : 0]) +
       ' than over open ground at ' + fmtLen(urban.heights[i30 >= 0 ? i30 : 0]) + ' and ' + pctLabel(urban.factor[iTop]) +
-      ' at ' + fmtLen(urban.heights[iTop]) + ' (worked out stretch by stretch). Used for the flight times and battery; ' +
-      'the gust and crosswind checks keep the forecast wind. An estimate from building data (beta).';
+      ' at ' + fmtLen(urban.heights[iTop]) + ' (worked out stretch by stretch). Used for the flight times, the battery and the gust and crosswind checks. ' +
+      'An estimate from building data (beta).';
   }
   el.style.display = 'block';
 }
@@ -579,6 +602,7 @@ function renderResult(R, ctx){
     renderRulesInfo(rules, R.legalCapM, ctx.altPermit);
     const terrainBaseText = renderTerrainInfo(R.terrainAvailable, R.terrainSamples);
     renderUrbanWindInfo(R.urban, urbanWindChecked());
+    renderModelCompare(urbanWindChecked() ? R.modelCompare : null);
     renderBuildingInfo({
       buildings: R.buildings, sorted: R.sortedBuildings, minSafeAltitude: R.minSafeAltitude,
       effectiveCeilingM: R.effectiveCeilingM, legalCapM: R.legalCapM,
