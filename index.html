@@ -1321,7 +1321,7 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
     <div class="forecast">
       <div class="forecast-head">
         <strong id="forecastSelected">Planning for now</strong>
-        <button class="btn btn-ghost btn-inline" id="forecastNowBtn" style="display:none" data-action="forecast" data-arg="0">Back to now</button>
+        <button class="btn btn-ghost btn-inline" id="forecastNowBtn" style="display:none" data-action="forecastNow">Back to now</button>
       </div>
       <div id="forecastStrip"></div>
       <div class="forecast-legend">
@@ -1406,6 +1406,10 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
     <div class="disclosure-body">
       <p class="changelog-date">7 Dec 2026</p>
       <ul>
+        <li><b>The hour in the link</b>: the address bar and Share this route
+        now say which hour the plan was for. An hour still ahead opens
+        planned for it; a past one opens with the forecast for now, and a
+        button recalculates it with the forecast for then.</li>
         <li><b>Clearer no-fly reasons</b>: when no height is safe, the
         warning says what ruled each one out along the route, such as the
         gusts beside a tower, with the drone's limits.</li>

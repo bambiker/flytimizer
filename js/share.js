@@ -10,6 +10,7 @@ import { onMissionChange } from './mission.js';
 import { hideNotice, showNotice } from './notice.js';
 import { parseSkipSites, syncSiteCheckboxes } from './sites.js';
 import { UNITS_KEY } from './units.js';
+import { setLinkTime } from './weather.js';
 
 // ---------------------------------------------------------------
 // Shareable routes & remembered settings
@@ -87,6 +88,13 @@ export function rememberStartPoint(lat, lng){
   storageSet(LAST_PLACE_KEY, { lat: lat, lng: lng });
 }
 
+// The hour the last plan was for (UTC, from the engine), so the link
+// says when: an hour ahead opens planned for it, a past one can be
+// recalculated with the weather then.
+var plannedAt = null;
+export function setPlannedAt(at){ plannedAt = at || null; }
+export function clearPlannedAt(){ plannedAt = null; }
+
 export function routeUrl(){
   var params = new URLSearchParams();
   if (marker >= 1) params.set('from', lat1.toFixed(5) + ',' + lng1.toFixed(5));
@@ -98,7 +106,8 @@ export function routeUrl(){
     if (id === 'skipSites' && !st[id]) return;   // only in the link when something is switched off
     if (st.drone === 'custom' || !speedField) params.set(id, st[id]);
   });
-  return location.origin + location.pathname + '?' + params.toString().replace(/%2C/g, ',');
+  if (plannedAt && !isNaN(Date.parse(plannedAt))) params.set('at', new Date(plannedAt).toISOString().slice(0, 13) + ':00Z');
+  return location.origin + location.pathname + '?' + params.toString().replace(/%2C/g, ',').replace(/%3A/g, ':');
 }
 
 export function updateUrlForRoute(){
@@ -152,6 +161,7 @@ export function restoreFromUrl(){
   if (params.has('payload')) st.payload = params.get('payload');
   if (params.has('payloadback')) st.payloadback = params.get('payloadback');
   applySettings(st);
+  if (params.has('at')) setLinkTime(params.get('at'));
   setstartloc(from.lat, from.lng);
   var to = parseLatLngParam(params.get('to'));
   if (to){

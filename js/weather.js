@@ -16,6 +16,44 @@ import { fmtLen, fmtSpeed } from './units.js';
 export var forecastOffsetH = 0;
 export var FORECAST_HOURS = 48;
 
+// A shared link carries the hour it was planned for (at=, UTC). An hour
+// still ahead is picked in the strip; a past one (linkAt) can be
+// recalculated with the forecast for then (replayAt, sent to the
+// engine), to see the plan as it was.
+export var linkAt = null;
+export var replayAt = null;
+
+// From the link: the hour ahead to plan for, or the past hour to offer.
+export function setLinkTime(at){
+  var t = Date.parse(at);
+  if (isNaN(t)) return;
+  var hourNow = Math.floor(Date.now() / 3600e3) * 3600e3;
+  var ahead = Math.floor((t - hourNow) / 3600e3);
+  if (ahead >= 0){
+    if (ahead < FORECAST_HOURS) forecastOffsetH = ahead;
+  } else {
+    linkAt = new Date(Math.floor(t / 3600e3) * 3600e3).toISOString();
+  }
+}
+
+export function startReplay(){
+  if (!linkAt) return;
+  replayAt = linkAt;
+  forecastOffsetH = 0;
+  getHeight();
+}
+
+// Back to the forecast for now.
+export function backToNow(){
+  replayAt = null;
+  setForecastOffset(0);
+}
+
+// A full date and time, for an hour that may be long past.
+export function fullTimeLabel(d){
+  return d.toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
 export function forecastHourInfo(json, idx, windres){
   var H = json.hourly;
   var w10 = H.wind_speed_10m[idx] / 3.6, w80 = H.wind_speed_80m[idx] / 3.6, w120 = H.wind_speed_120m[idx] / 3.6;
@@ -65,15 +103,19 @@ export function renderForecastStrip(json, nowIdx){
   var sel = infos[Math.min(forecastOffsetH, infos.length - 1)];
   var head = document.getElementById('forecastSelected');
   if (head && sel){
-    head.textContent = 'Planning for ' + forecastTimeLabel(sel.time, true) + (forecastOffsetH === 0 ? ' (now)' : '');
+    head.textContent = replayAt
+      ? 'Recalculated for ' + fullTimeLabel(sel.time) + ', with the forecast for then'
+      : 'Planning for ' + forecastTimeLabel(sel.time, true) + (forecastOffsetH === 0 ? ' (now)' : '');
   }
   var nowBtn = document.getElementById('forecastNowBtn');
-  if (nowBtn) nowBtn.style.display = forecastOffsetH === 0 ? 'none' : '';
+  if (nowBtn) nowBtn.style.display = forecastOffsetH === 0 && !replayAt ? 'none' : '';
 }
 
 // Back to planning for now, without recalculating (used by Start over).
 export function resetForecastOffset(){
   forecastOffsetH = 0;
+  linkAt = null;
+  replayAt = null;
 }
 
 export function setForecastOffset(k){

@@ -41,7 +41,7 @@ Instead of simply flying at a fixed altitude, FLYTIMIZER asks:
 * 💨 Drones that hold a set **ground speed** (DJI waypoint missions, most multirotors) or a set **airspeed** (fixed-wing, or flying flat out), which behave differently with a tailwind
 * 🌧️ Rain, visibility and temperature, with warnings
 * 🗺️ **DJI flight-plan export** (WPML `.kmz` for DJI Pilot 2)
-* 🔗 **Shareable links** that reproduce the route and drone settings; metric or imperial units
+* 🔗 **Shareable links** that reproduce the route and drone settings, and the hour planned for: an hour ahead opens planned for it, a past one can be recalculated with the forecast for then (Open-Meteo's archive; the map data is today's); metric or imperial units
 * 📚 **Guides** on altitude, battery and round-trip range in wind, and on why the straight line isn't always the best route
 
 ---
