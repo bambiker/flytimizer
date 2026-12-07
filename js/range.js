@@ -38,7 +38,9 @@ export function rangeExtremes(ranges){
 // Draws the outline (unless the person has switched it off) and fills
 // in the summary. fit: zoom the map to it - used when there's only a
 // start point, so the range is the main thing to look at.
-export function renderRange(lat, lng, ranges, fit){
+// windBlocked: no direction is flyable at all in this wind (rather than
+// the battery running short).
+export function renderRange(lat, lng, ranges, fit, windBlocked){
   var info = document.getElementById('rangeInfo');
   var text = document.getElementById('rangeText');
   rangeLayer.clearLayers();
@@ -49,7 +51,9 @@ export function renderRange(lat, lng, ranges, fit){
   info.style.display = '';
   var ext = rangeExtremes(ranges);
   if (!ext){
-    text.textContent = 'Not enough battery for a round trip in any direction right now, keeping a ' + BATTERY_RESERVE_PCT + '% reserve.';
+    text.textContent = windBlocked
+      ? 'Too windy for this drone in every direction right now: in the open the wind or its gusts are over what it can take at every height allowed here.'
+      : 'Not enough battery for a round trip in any direction right now, keeping a ' + BATTERY_RESERVE_PCT + '% reserve.';
     return;
   }
   var spread = ext.far.distM - ext.near.distM;

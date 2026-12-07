@@ -10,7 +10,7 @@ import { readBatteryFields } from './battery.js';
 import { readFlightInputs } from './calc.js';
 import { lat1, lng1, marker, useCurrentLocationAsStart } from './core.js';
 import { compute } from './engine-client.js';
-import { BATTERY_RESERVE_PCT } from './labels.js';
+import { BATTERY_RESERVE_PCT, GUST_RATING_FACTOR } from './labels.js';
 import { checkGpsCountry, gpsCheckHtml } from './spoof.js';
 import { currentMission } from './mission.js';
 import { hideNotice, showNotice } from './notice.js';
@@ -101,13 +101,15 @@ export async function checkConditions(){
       var top;
       if (c.ceilingM === null){
         top = '<strong>Too windy to fly</strong> even at ' + fmtLen(heights[0]) + ': ' +
-          (c.limit === 'gust' ? 'gusts around ' + fmtSpeed(c.w.estgust[0]) + ', over this drone’s ' + fmtSpeed(inp.windResistance) + ' rating'
+          (c.limit === 'gust' ? 'gusts around ' + fmtSpeed(c.w.estgust[0]) + ', over the ' + fmtSpeed(C.limits.gust) + ' this drone can take in gusts'
+            : c.limit === 'wind' ? 'wind ' + fmtSpeed(c.w.ws[0]) + ', at or over this drone’s ' + fmtSpeed(inp.windResistance) + ' wind rating'
             : 'wind ' + fmtSpeed(c.w.ws[0]) + ', as fast as the drone') + '.';
       } else {
         var i = heights.indexOf(c.ceilingM);
         top = 'Up to <strong>' + fmtLen(c.ceilingM) + '</strong> above the ground (wind ' + fmtSpeed(c.w.ws[i]) + ', gusts ~' + fmtSpeed(c.w.estgust[i]) + ' there)';
         top += c.limit === 'legal' ? ' — the legal limit here; the wind would allow more.'
-          : c.limit === 'gust' ? ' — at ' + fmtLen(heights[c.at]) + ' gusts reach ~' + fmtSpeed(c.w.estgust[c.at]) + ', over this drone’s ' + fmtSpeed(inp.windResistance) + ' rating.'
+          : c.limit === 'gust' ? ' — at ' + fmtLen(heights[c.at]) + ' gusts reach ~' + fmtSpeed(c.w.estgust[c.at]) + ', over the ' + fmtSpeed(C.limits.gust) + ' this drone can take in gusts (' + GUST_RATING_FACTOR + ' × its ' + fmtSpeed(inp.windResistance) + ' rating).'
+          : c.limit === 'wind' ? ' — at ' + fmtLen(heights[c.at]) + ' the wind reaches ~' + fmtSpeed(c.w.ws[c.at]) + ', at or over this drone’s ' + fmtSpeed(inp.windResistance) + ' wind rating.'
           : c.limit === 'speed' ? ' — at ' + fmtLen(heights[c.at]) + ' the wind is as fast as the drone.'
           : '.';
       }
@@ -116,7 +118,7 @@ export async function checkConditions(){
       var ext = C.rangeExt;
       drawRangeOutline(place.lat, place.lng, C.ranges, true);
       html += row('Farthest round trip', !C.battery ? 'Enter the drone’s battery figures to see its range.'
-        : !ext ? 'Not enough battery for a round trip in any direction right now.'
+        : !ext ? (C.rangeWindBlocked ? 'Too windy for this drone in every direction right now.' : 'Not enough battery for a round trip in any direction right now.')
         : 'Up to <strong>' + fmtDist(ext.far.distM) + '</strong> toward the ' + compassWord(ext.far.bearing) +
           (ext.far.distM - ext.near.distM > 0.05 * ext.far.distM ? ', ' + fmtDist(ext.near.distM) + ' toward the ' + compassWord(ext.near.bearing) : ' in every direction') +
           ' and back, keeping a ' + BATTERY_RESERVE_PCT + '% reserve (dashed outline on the map).');

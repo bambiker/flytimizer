@@ -7,7 +7,7 @@ import { readBatteryFields } from './battery.js';
 import { compute } from './engine-client.js';
 import { formatDuration, lat1, lat2, lng1, lng2, marker } from './core.js';
 import { markUnsafe, payloadCheck, payloadFactors } from './drone.js';
-import { BUILDING_HEIGHT_SAFETY_MARGIN_M, BUILDING_LATERAL_SAFETY_MARGIN_M, HAZARD_TYPE_LABEL, SPEC_FLIGHT_TIME_FACTOR, fmtPct } from './labels.js';
+import { BUILDING_HEIGHT_SAFETY_MARGIN_M, BUILDING_LATERAL_SAFETY_MARGIN_M, GUST_RATING_FACTOR, HAZARD_TYPE_LABEL, SPEC_FLIGHT_TIME_FACTOR, fmtPct } from './labels.js';
 import { renderHazardsAndRoute } from './map-view.js';
 import { currentMission } from './mission.js';
 import { hideNotice, showNotice } from './notice.js';
@@ -136,7 +136,7 @@ export function renderHeightTable(r){
 
   var rules = r.rules;
   var unsafeReasonBuilding = "Below the minimum safe height above buildings on this route (min " + fmtLen(r.minSafeAltitude) + ").";
-  var unsafeReasonGust = "Estimated gust here is at or above this drone's rated wind resistance (" + fmtSpeed(r.windResistance) + ").";
+  var unsafeReasonGust = "The wind here is at or over this drone's " + fmtSpeed(r.windResistance) + " wind rating, or its gusts at or over " + fmtSpeed(r.windResistance * GUST_RATING_FACTOR) + " (" + GUST_RATING_FACTOR + " × the rating).";
   var unsafeReasonCrossOut = "The crosswind component here is at or above this drone's outbound speed - it couldn't hold this course.";
   var unsafeReasonCrossBack = "The crosswind component here is at or above this drone's return speed - it couldn't hold this course.";
   var unsafeReasonHead = "The headwind here is at or above this drone's speed for this leg - it would barely move forward, if at all.";
@@ -204,7 +204,10 @@ function pctLabel(f){
 // Takeoff and landing: the wind low down at the start and (for a
 // delivery) the destination, among the buildings there, and a warning
 // when the gusts there may be too much for the drone.
-export function renderGroundWind(start, dest, windResistance){
+// limits: the engine's { wind, gust } (the wind rating, and the gusts the
+// drone can take: windfield.js in the engine).
+export function renderGroundWind(start, dest, windResistance, limits){
+  limits = limits || { wind: windResistance, gust: windResistance * GUST_RATING_FACTOR };
   var info = document.getElementById('groundWindInfo');
   var warn = document.getElementById('groundWindWarning');
   if (!info || !warn) return;
@@ -222,11 +225,12 @@ export function renderGroundWind(start, dest, windResistance){
   info.textContent = 'Takeoff and landing (' + fmtLen(start[0].h) + '–' + fmtLen(start[start.length - 1].h) + ' up): wind ' +
     places.map(function(p){ return range(p.g) + ' at ' + p.name + ' (gusts ~' + fmtSpeed(gust(p.g)) + effect(p.g) + ')'; }).join(', ') + '.';
   info.hidden = false;
-  var bad = places.filter(function(p){ return p.g.some(function(x){ return x.gustCheck >= windResistance; }); });
+  var bad = places.filter(function(p){ return p.g.some(function(x){ return x.gustCheck >= limits.gust || x.ws >= limits.wind; }); });
   warn.hidden = !bad.length;
-  warn.textContent = bad.length ? '⚠️ Gusts low down at ' + bad.map(function(p){ return p.name; }).join(' and ') +
-    ' may reach ~' + fmtSpeed(Math.max.apply(null, bad.map(function(p){ return Math.max.apply(null, p.g.map(function(x){ return x.gustCheck; })); }))) +
-    ', at or over this drone’s ' + fmtSpeed(windResistance) + ' rating: take off and land somewhere more open, or wait for calmer wind.' : '';
+  warn.textContent = bad.length ? '⚠️ Low down at ' + bad.map(function(p){ return p.name; }).join(' and ') +
+    ' the wind may reach ~' + fmtSpeed(Math.max.apply(null, bad.map(function(p){ return Math.max.apply(null, p.g.map(function(x){ return x.ws; })); }))) +
+    ' with gusts ~' + fmtSpeed(Math.max.apply(null, bad.map(function(p){ return Math.max.apply(null, p.g.map(function(x){ return x.gustCheck; })); }))) +
+    ', at or over what this drone can take (wind ' + fmtSpeed(limits.wind) + ', gusts ' + fmtSpeed(limits.gust) + '): take off and land somewhere more open, or wait for calmer wind.' : '';
 }
 
 // Towers by the route: the wind speeds up and gusts round them, so the
@@ -424,9 +428,38 @@ export function renderBaselineSavings(s){
   document.getElementById('savepercent').innerHTML = "(" + ((travel120 - travelopt) / travel120 * 100).toFixed(2) + "%)";
 }
 
+// What rules out every height of a leg, from the engine's noSafe
+// (checked stretch by stretch): a list of phrases, or null without it.
+function noSafeReasons(why, limits, rating){
+  if (!why) return null;
+  var legs = [why.out, why.back].filter(Boolean);
+  var bits = [];
+  function where(o){ return o.towerTop ? ' beside the ' + fmtLen(o.towerTop) + ' tower' : ''; }
+  function merged(kind){
+    var o = null;
+    legs.forEach(function(l){
+      if (!l[kind]) return;
+      o = o || { max: 0, towerTop: 0 };
+      o.max = Math.max(o.max, l[kind].max);
+      o.towerTop = Math.max(o.towerTop, l[kind].towerTop);
+    });
+    return o;
+  }
+  var g = merged('gust'), wd = merged('wind');
+  if (g) bits.push('gusts reach ~' + fmtSpeed(g.max) + where(g) + ', over the ' + fmtSpeed(limits.gust) + ' this drone can take in gusts (' +
+    GUST_RATING_FACTOR + ' × its ' + fmtSpeed(rating) + ' wind rating)');
+  if (wd) bits.push('the wind reaches ~' + fmtSpeed(wd.max) + where(wd) + ', at or over this drone’s ' + fmtSpeed(rating) + ' wind rating');
+  if (legs.some(function(l){ return l.headway; })) bits.push('on part of the route the wind is too strong across or against the drone for it to hold course at its mission speed');
+  if (legs.some(function(l){ return l.buildings; })) bits.push('buildings on the route need more clearance than the heights left');
+  if (legs.some(function(l){ return l.terrain; })) bits.push('the terrain changes too steeply to stay between the minimum clearance and ' + fmtLen(MAX_AGL_M) + ' above ground');
+  if (!bits.length) return null;
+  var hs = (why.out || why.back).heights;
+  return { bits: bits, heights: hs.length ? (hs.length > 1 ? fmtLen(hs[0]) + '–' + fmtLen(hs[hs.length - 1]) : fmtLen(hs[0])) : null };
+}
+
 // When a leg has no flyable height: say which leg(s) and why.
 // r: { heights, w, terrainOkOut, terrainOkBack, minhor, minhorb,
-//      minSafeAltitude, legalCapM, windResistance }
+//      minSafeAltitude, legalCapM, windResistance, noSafe, limits }
 export function renderNoSafeHeightWarning(r){
   var w = r.w;
   var legs = [];
@@ -442,7 +475,7 @@ export function renderNoSafeHeightWarning(r){
     reasonBits.push("buildings along the route need about " + fmtLen(r.minSafeAltitude) + " of clearance, above the " + fmtLen(r.legalCapM) + " height limit");
   }
   if (blocksAll(w.windResOk)){
-    reasonBits.push("estimated gusts meet or beat this drone's " + fmtSpeed(r.windResistance) + " wind resistance at every height we can still check");
+    reasonBits.push("the wind or its gusts are over what this drone can take (wind " + fmtSpeed(r.windResistance) + ", gusts " + fmtSpeed(r.windResistance * GUST_RATING_FACTOR) + ") at every height we can still check");
   }
   if (blocksALeg(w.crosswindOkOut, w.crosswindOkBack)){
     reasonBits.push("the crosswind meets or beats the drone's speed at every height we can still check, so it couldn't hold course");
@@ -457,9 +490,14 @@ export function renderNoSafeHeightWarning(r){
     reasonBits.push("no height between 30 and 120 m clears the buildings, the gusts, and the crosswind on this route");
   }
 
+  // The engine's stretch-by-stretch reasons, when it gives them.
+  var exact = noSafeReasons(r.noSafe, r.limits || { wind: r.windResistance, gust: r.windResistance * GUST_RATING_FACTOR }, r.windResistance);
+  var lead = exact
+    ? (exact.heights ? 'at every height allowed here (' + exact.heights + ' above ground), ' : '') + exact.bits.join('; ')
+    : reasonBits.join(' and ');
   document.getElementById('savingsText').style.display = 'none';
   var flyWarning = document.getElementById('flyWarning');
-  flyWarning.innerHTML = "We can't recommend a safe height for the " + legs.join(' and ') + " leg: " + reasonBits.join(' and ') + ". Consider a faster drone, a different time, or don't fly.";
+  flyWarning.textContent = "We can't recommend a safe height for the " + legs.join(' and ') + " leg: " + lead + ". Consider a faster drone, a different time, or don't fly.";
   flyWarning.style.display = 'block';
 }
 
@@ -582,7 +620,7 @@ function renderResult(R, ctx){
       if (el) el.style.display = 'none';
     }
     renderNoFlyWarning(R.noFlyNear, rules);
-    renderGroundWind(R.groundWind.start, R.groundWind.dest, ctx.inp.windResistance);
+    renderGroundWind(R.groundWind.start, R.groundWind.dest, ctx.inp.windResistance, R.limits);
     renderTowerWind(R.towerWind, R.towersKeptOff);
 
     // Over the drone's max takeoff weight: say so up front.
@@ -619,7 +657,8 @@ function renderResult(R, ctx){
     } else {
         renderNoSafeHeightWarning({
           heights: heights, w: w, terrainOkOut: R.terrainOkOut, terrainOkBack: R.terrainOkBack, minhor: R.minhor, minhorb: R.minhorb,
-          minSafeAltitude: R.minSafeAltitude, legalCapM: R.legalCapM, windResistance: ctx.inp.windResistance
+          minSafeAltitude: R.minSafeAltitude, legalCapM: R.legalCapM, windResistance: ctx.inp.windResistance,
+          noSafe: R.noSafe, limits: R.limits
         });
     }
     renderConditions(R.wx);
@@ -630,7 +669,7 @@ function renderResult(R, ctx){
     ]);
 
     const plans = R.plans;
-    renderRange(ctx.start.lat, ctx.start.lng, R.ranges, ctx.points == 1);
+    renderRange(ctx.start.lat, ctx.start.lng, R.ranges, ctx.points == 1, R.rangeWindBlocked);
     // A hold-altitude profile can rescue a leg that terrain following
     // couldn't fly; don't leave the "can't recommend" warning up then.
     if (plans.fast.out && plans.fast.back) document.getElementById('flyWarning').style.display = 'none';
