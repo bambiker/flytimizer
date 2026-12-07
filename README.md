@@ -217,7 +217,8 @@ wind among buildings and checked against weather stations in Tel Aviv,
 Jerusalem, Tokyo and Singapore, where it comes closer to the measured
 wind than the forecast alone. It also gives the wind low down where the
 drone takes off and lands, funnelled between buildings or sheltered by
-them, and warns when the gusts there may reach the drone's wind rating.
+them, and warns when the wind there may reach the drone's wind rating, or
+the gusts 1.3× it (the rule used for every height check).
 Where OpenStreetMap has the buildings, the wind at each point comes from
 a model trained on the U-Net's value at that very point; elsewhere from
 an area model (the neighbourhood average). The result's Details can
