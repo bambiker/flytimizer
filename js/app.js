@@ -17,9 +17,9 @@ import { addToHomeScreen, initInstall } from './install.js';
 import { hideNotice } from './notice.js';
 import { clearPlans, selectPlan } from './plans.js';
 import { syncRangeLayer } from './range.js';
-import { initSharedState, shareRoute } from './share.js';
+import { clearPlannedAt, initSharedState, shareRoute } from './share.js';
 import { initSiteSettings } from './sites.js';
-import { resetForecastOffset, setForecastOffset } from './weather.js';
+import { backToNow, resetForecastOffset, setForecastOffset, startReplay } from './weather.js';
 import { downloadWPML } from './wpml.js';
 
 // Wake the calculation server now, so it's up when it's needed.
@@ -34,6 +34,7 @@ function startOver(){
   clearPlans();
   hideConditions();
   resetForecastOffset();
+  clearPlannedAt();
   document.getElementById('result').style.display = 'none';
   ['searchNotice', 'calcNotice', 'resultNotice'].forEach(hideNotice);
   document.getElementById('locationSearchInput').value = '';
@@ -50,6 +51,8 @@ var ACTIONS = {
   reset: startOver,
   plan: selectPlan,
   forecast: function(hour){ setForecastOffset(Number(hour)); },
+  forecastNow: backToNow,
+  replay: startReplay,
   download: function(index){ downloadWPML(Number(index)); },
   install: addToHomeScreen
 };

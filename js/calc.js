@@ -16,12 +16,12 @@ import { currentCalc, renderPlan, renderPlanTabs, selectedPlan, setCurrentCalc }
 import { renderRange } from './range.js';
 import { Progress, estimateLookupSeconds } from './progress.js';
 import { MILE_M, altitudePermitChecked, formatDistance, renderRulesInfo } from './rules.js';
-import { updateUrlForRoute } from './share.js';
+import { setPlannedAt, updateUrlForRoute } from './share.js';
 import { skippedSiteTypes } from './sites.js';
 import { MAX_AGL_M, renderTerrainProfile, setMaxAglM } from './terrain.js';
 import { chooseUnits, escapeHtml, fmtDist, fmtLen, fmtSpeed, unitsImperial } from './units.js';
 import { renderCompassRose } from './visuals.js';
-import { forecastOffsetH, renderForecastStrip } from './weather.js';
+import { forecastOffsetH, fullTimeLabel, linkAt, renderForecastStrip, replayAt } from './weather.js';
 
 
 // The drone and mission settings from the form. Speeds are divided by
@@ -565,7 +565,7 @@ export async function calcHeight(gen) {
     const req = {
       start: { lat: startlat, lng: startlng }, dest: { lat: destlat, lng: destlng }, points: marker,
       mission: mission, inp: inp, battery: readBatteryFields(), altPermit: altPermit, urbanWind: urbanWindChecked(),
-      skippedSites: skippedSiteTypes(), forecastOffsetH: forecastOffsetH
+      skippedSites: skippedSiteTypes(), forecastOffsetH: forecastOffsetH, at: replayAt || undefined
     };
     // The people under the route arrive after the result (onPeople);
     // until the result is drawn they wait here.
@@ -601,7 +601,13 @@ export async function calcHeight(gen) {
     }
     resolveCalcDone({ onPeople: renderResult(R, { altPermit: altPermit, points: marker, start: req.start, inp: inp, mission: mission, stale: stale }) });
 
+    setPlannedAt(R.plannedAt);
     updateUrlForRoute();
+    // A link planned for an hour now past: offer its weather.
+    if (linkAt && !replayAt){
+      showNotice('resultNotice', 'This link was planned for ' + fullTimeLabel(new Date(linkAt)) + '. The plan above uses the forecast for now.',
+        { action: { label: 'Recalculate with the weather then', name: 'replay' } });
+    } else if (replayAt) hideNotice('resultNotice');
     // Only learn timings from fully successful lookups.
     Progress.finish(R.lookupsOk);
 }
