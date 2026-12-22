@@ -25,7 +25,7 @@
   "@type": "Article",
   "headline": "What altitude should I fly my drone in wind?",
   "description": "Wind gets stronger with height and a headwind costs more than a tailwind gives back, so the best altitude is usually low into the wind. Worked examples for drones that hold ground speed (DJI missions) and airspeed (fixed-wing).",
-  "dateModified": "2026-10-06",
+  "dateModified": "2026-12-22",
   "datePublished": "2026-10-06",
   "mainEntityOfPage": "https://bambiker.github.io/flytimizer/guides/best-drone-altitude-in-wind.html",
   "author": {
@@ -117,7 +117,7 @@
 <main>
 <article>
 <h1>What altitude should I fly my drone in wind?</h1>
-<p class="meta">Updated <time datetime="2026-10-06">6 Oct 2026</time> · Flytimizer guides</p>
+<p class="meta">Updated <time datetime="2026-12-22">22 Dec 2026</time> · Flytimizer guides</p>
 <div class="answer"><p><strong>Short answer:</strong> Usually <em>not</em> the highest allowed altitude. Wind normally gets stronger with height, so fly <strong>lower into a headwind</strong>. With the wind behind you it depends on the drone: most multirotors on a mission (DJI waypoints, for example) hold a set ground speed, so a tailwind doesn't make them faster and staying low both ways is usually best; a fixed-wing drone, or one flown flat out, does go faster, so on a long leg <strong>higher with a tailwind</strong> can pay off. Climbing also takes time and battery, which favours staying low on short trips.</p></div>
 
 <h2>Wind is stronger higher up</h2>
@@ -152,14 +152,14 @@
 <h2>Crosswind and gusts set limits</h2>
 <ul>
 <li><strong>Crosswind:</strong> to hold its track the drone has to angle into the wind, which slows it: ground speed = √(airspeed² − crosswind²). A 12 m/s drone in an 8 m/s crosswind makes only about 8.9 m/s, 25% slower. If the crosswind reaches the drone's speed, it can't hold the track at all.</li>
-<li><strong>Gusts:</strong> they're often forecast only near the ground (10 m). The gust-to-average ratio there is a reasonable estimate higher up, so if the gusts at some height reach your drone's rated wind resistance, rule that height out, even if it would be faster.</li>
+<li><strong>Gusts:</strong> they're often forecast only near the ground (10 m). The gust-to-average ratio there is a reasonable estimate higher up, so compare both with your drone's rated wind resistance at every height. Flytimizer rules a height out when the average wind reaches the rating, or the gusts reach 1.3× it, even if it would be faster. Staying below the rating in gusts too is the more cautious choice.</li>
 </ul>
 
 <h2>Heights are above the ground</h2>
 <p>Legal limits are measured above the ground below the drone: 120 m in the EU (EASA open category) and 400 ft in the US (FAA). Over hills, a constant altitude can put you too low over a ridge and over the limit above a valley. Plan heights above ground level along the whole route, not just at takeoff.</p>
 
 <h2>How Flytimizer picks the altitude</h2>
-<p><a href="../">Flytimizer</a> does this calculation for your actual route. It reads the hourly wind forecast at several heights and estimates gusts, then checks every height from 30 m to 120 m above the ground, in 10 m steps up to your local limit. For each leg separately it works out the flight time and battery use, including climbs and descents, for a drone that holds a set ground speed or one that holds its airspeed (you choose). It follows the terrain, keeps clear of buildings and restricted areas from OpenStreetMap, and rules out heights where the gusts or crosswind are too strong. You get the fastest plan and the least-battery plan, a 48-hour outlook to pick a better time, and a DJI waypoint file to fly it.</p>
+<p><a href="../">Flytimizer</a> does this calculation for your actual route. It reads the hourly wind forecast at several heights and estimates gusts, then checks every height from 30 m to 120 m above the ground, in 10 m steps up to your local limit. For each leg separately it works out the flight time and battery use, including climbs and descents, for a drone that holds a set ground speed or one that holds its airspeed (you choose). It follows the terrain, keeps clear of buildings and restricted areas from OpenStreetMap, and rules out heights where the wind, gusts or crosswind are too strong. You get the fastest plan and the least-battery plan, a 48-hour outlook to pick a better time, and a DJI waypoint file to fly it.</p>
 
 <p><a class="cta" href="../">Plan your route in Flytimizer — free, no sign-up</a></p>
 <section class="faq">

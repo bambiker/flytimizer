@@ -36,6 +36,11 @@ export function storageSet(key, value){
   try { localStorage.setItem(key, JSON.stringify(value)); } catch (e){}
 }
 
+// The two switches that change the plan but are kept on their own (see
+// initSharedState): in the link as 1 or 0, so it gives the same plan. One
+// opened from a link applies to this visit and isn't saved.
+var LINK_SWITCHES = { permit: 'altPermit', buildings: 'urbanWind' };
+
 export function readSettings(){
   var out = { drone: document.getElementById('droneModel').value };
   SETTING_FIELDS.forEach(function(id){ out[id] = document.getElementById(id).value; });
@@ -105,6 +110,10 @@ export function routeUrl(){
     var speedField = PRESET_FIELDS.indexOf(id) !== -1;
     if (id === 'skipSites' && !st[id]) return;   // only in the link when something is switched off
     if (st.drone === 'custom' || !speedField) params.set(id, st[id]);
+  });
+  Object.keys(LINK_SWITCHES).forEach(function(k){
+    var el = document.getElementById(LINK_SWITCHES[k]);
+    if (el) params.set(k, el.checked ? '1' : '0');
   });
   if (plannedAt && !isNaN(Date.parse(plannedAt))) params.set('at', new Date(plannedAt).toISOString().slice(0, 13) + ':00Z');
   return location.origin + location.pathname + '?' + params.toString().replace(/%2C/g, ',').replace(/%3A/g, ':');
@@ -185,16 +194,22 @@ export function initSharedState(){
     }
   }
 
+  // What the link says of a switch, else the saved choice.
+  var linkParams = new URLSearchParams(restored ? location.search : '');
+  function switchOn(k, saved){
+    var v = linkParams.get(k);
+    return v === '1' ? true : v === '0' ? false : saved;
+  }
   var permitEl = document.getElementById('altPermit');
   if (permitEl){
-    permitEl.checked = storageGet('flytimizerAltPermit') === true;
+    permitEl.checked = switchOn('permit', storageGet('flytimizerAltPermit') === true);
     permitEl.addEventListener('change', function(){ storageSet('flytimizerAltPermit', permitEl.checked); });
   }
 
   // Building effect on the wind: on unless switched off (remembered).
   var urbanEl = document.getElementById('urbanWind');
   if (urbanEl){
-    urbanEl.checked = storageGet('flytimizerUrbanWind') !== false;
+    urbanEl.checked = switchOn('buildings', storageGet('flytimizerUrbanWind') !== false);
     urbanEl.addEventListener('change', function(){
       storageSet('flytimizerUrbanWind', urbanEl.checked);
       if (marker > 0 && document.getElementById('result').style.display === 'block') getHeight();
