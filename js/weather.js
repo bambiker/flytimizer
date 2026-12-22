@@ -1,6 +1,7 @@
 // The 48-hour outlook strip under the result, and the hour picked in it.
 
 import { getHeight } from './calc.js';
+import { GUST_RATING_FACTOR } from './labels.js';
 import { fmtLen, fmtSpeed } from './units.js';
 
 
@@ -9,8 +10,8 @@ import { fmtLen, fmtSpeed } from './units.js';
 //
 // A strip of 48 hourly bars under the result: bar height = wind at
 // 80 m, colour = a quick go/no-go from the same rules the full
-// calculation uses (estimated gusts vs the drone's wind rating, and
-// rain). Tapping an hour re-plans the route for that hour - the map
+// calculation uses (the wind vs the drone's rating, the estimated gusts
+// vs 1.3x it, and rain). Tapping an hour re-plans the route for that hour - the map
 // lookups are cached, so only the numbers change.
 // ---------------------------------------------------------------
 export var forecastOffsetH = 0;
@@ -63,8 +64,8 @@ export function forecastHourInfo(json, idx, windres){
   var gustLow = w30 * gf, gustHigh = w120 * gf;
   var pp = H.precipitation_probability[idx] || 0, pr = H.precipitation[idx] || 0;
   var status = 'good';
-  if (gustLow >= windres || pp >= 50 || pr > 0.2) status = 'bad';
-  else if (gustHigh >= windres || pp >= 20 || pr > 0) status = 'fair';
+  if (w30 >= windres || gustLow >= windres * GUST_RATING_FACTOR || pp >= 50 || pr > 0.2) status = 'bad';
+  else if (w120 >= windres || gustHigh >= windres * GUST_RATING_FACTOR || pp >= 20 || pr > 0) status = 'fair';
   return { status: status, w80: w80, gustLow: gustLow, gustHigh: gustHigh, pp: pp, time: new Date(H.time[idx] + 'Z') };
 }
 

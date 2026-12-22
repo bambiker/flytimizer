@@ -6,7 +6,7 @@ Flytimizer is for drone pilots planning delivery, inspection or photo flights wh
 
 What it does:
 - Checks every height from 30 m to 120 m above ground, in 10 m steps, up to the local legal limit, and picks the best one for each leg (the outbound and return legs face opposite winds).
-- Uses the hourly wind forecast (Open-Meteo) at 10, 80 and 120 m, estimates gusts at each height, and rules out heights where gusts exceed the drone's rated wind resistance or the crosswind is too strong.
+- Uses the hourly wind forecast (Open-Meteo) at 10, 80 and 120 m, estimates gusts at each height, and rules out heights where the wind reaches the drone's rated wind resistance, the gusts reach 1.3× it, or the crosswind is too strong.
 - Works out the wind stretch by stretch along each leg (every ~30 m): the forecast at the nearest of up to 5 places along a long route, the slow-down from buildings at that spot, and the stretch's own heading.
 - Follows the terrain (Copernicus GLO-90 elevation), so heights stay above ground level along the whole route.
 - Detours around schools, kindergartens, hospitals, playgrounds, nursing homes, universities, power facilities, airports, heliports, prisons, embassies and military sites (OpenStreetMap), and clears or avoids buildings (heights from OpenStreetMap, or where it has none, the EU Global Human Settlement Layer's average building height).
@@ -20,7 +20,7 @@ What it does:
 - GPS spoofing check: warns when the device's position is in another country than its internet connection and time zone say (e.g. the fake position at Beirut airport seen in the Middle East).
 - Restricted-areas settings: sites that aren't no-fly zones in themselves (schools, hospitals, playgrounds…) can be switched off; legal no-fly zones are always avoided.
 - Draws the drone's round-trip range on the map: how far it can fly from the start and still get back on one battery (20% reserve) in every direction with today's wind, so the shape is stretched or squashed by the wind rather than a circle.
-- Shows a 48-hour outlook to pick a better time, exports a DJI WPML waypoint mission (.kmz) for DJI Pilot 2, and makes shareable route links.
+- Shows a 48-hour outlook to pick a better time, exports a DJI WPML waypoint mission (.kmz) for DJI Pilot 2, and makes shareable route links that carry the settings and the hour planned for.
 - Drone presets: DJI Mini 3, Mini 4K, Mini 4 Pro, Mini 5 Pro, Air 3, Air 3S, Mavic 3 Classic, Mavic 4 Pro, Neo 2, Flip, Avata 2, Matrice 300 RTK, Autel EVO Nano+, EVO Lite+ and EVO II Pro V3, Parrot ANAFI Ai, Potensic Atom 2 and Skydio X10, or custom parameters.
 
 Limitations: a planning aid, not a guarantee of safety or legality. OpenStreetMap data can be incomplete, forecasts can be wrong, and the battery estimate is roughly ±20%. Pilots must check official no-fly maps, NOTAMs and local rules.

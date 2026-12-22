@@ -28,6 +28,18 @@ export function wakeEngine(){
 // Where the engine is when it runs in the page.
 export var ENGINE_MODULE = (typeof window !== 'undefined' && window.FLYTIMIZER_ENGINE_MODULE) || '../engine/engine.js';
 
+// This page's id on the server, new each time it opens: the server keeps
+// the forecast and map data this page fetched for it under it, so another
+// hour or payload doesn't fetch them again.
+var cacheId = null;
+function pageCacheId(){
+  if (!cacheId){
+    var h = Array.from(crypto.getRandomValues(new Uint8Array(16)), function(b){ return b.toString(16).padStart(2, '0'); }).join('');
+    cacheId = [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-');
+  }
+  return cacheId;
+}
+
 // kind: 'plan' (req and hooks as the engine's computePlan: stage, stale,
 // onPeople, done, plus retrying(msg)) or 'conditions'. Resolves to the
 // result, or { error: 'engine' | 'busy' } when the server can't be
@@ -81,7 +93,7 @@ async function remoteCompute(kind, req, hooks){
   (async function(){
     var res;
     try {
-      res = await fetch(ENGINE_URL + '/' + kind, { method: 'POST', body: encodeResult(req), signal: controller.signal,
+      res = await fetch(ENGINE_URL + '/' + kind, { method: 'POST', body: encodeResult(Object.assign({ cacheId: pageCacheId() }, req)), signal: controller.signal,
         headers: { 'Content-Type': 'text/plain' } });
     } catch (err){
       resolveResult(controller.signal.aborted ? { stale: true } : { error: 'engine' });

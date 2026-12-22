@@ -505,17 +505,20 @@ export function renderNoSafeHeightWarning(r){
 export function renderConditions(wx){
   var visibility = wx.visibility, precipitation = wx.precipitation;
   var precipitation_probability = wx.precipitation_probability, temperatureC = wx.temperatureC;
-  document.getElementById('visibility').innerHTML = unitsImperial ? (visibility / MILE_M).toFixed(0) + ' mi' : (visibility/1000).toFixed(0) + ' km';
-  document.getElementById('precipitation').innerHTML = unitsImperial ? (precipitation / 25.4).toFixed(2) + ' in' : precipitation.toFixed(1) + ' mm';
+  // Archived forecasts can lack some of these: a dash, not a zero.
+  var has = function(v){ return typeof v === 'number' && isFinite(v); };
+  document.getElementById('visibility').innerHTML = !has(visibility) ? '—' : unitsImperial ? (visibility / MILE_M).toFixed(0) + ' mi' : (visibility/1000).toFixed(0) + ' km';
+  document.getElementById('precipitation').innerHTML = !has(precipitation) ? '—' : unitsImperial ? (precipitation / 25.4).toFixed(2) + ' in' : precipitation.toFixed(1) + ' mm';
   document.getElementById('temperature').innerHTML = (typeof temperatureC === 'number') ? (unitsImperial ? (temperatureC * 9 / 5 + 32).toFixed(0) + '°F' : temperatureC.toFixed(0) + '°C') : '—';
-  document.getElementById('precipitation_probability').innerHTML = precipitation_probability.toFixed(0);
+  document.getElementById('precipitation_probability').innerHTML = has(precipitation_probability) ? precipitation_probability.toFixed(0) + '%' : '—';
 
   var rainWarning = document.getElementById('rainWarning');
+  var chance = [has(precipitation_probability) ? precipitation_probability.toFixed(0) + '% chance' : '', has(precipitation) ? precipitation.toFixed(1) + ' mm' : ''].filter(Boolean);
   if (precipitation > 0.2 || precipitation_probability >= 50){
-    rainWarning.innerHTML = "⚠️ Rain is likely on this route (" + precipitation_probability.toFixed(0) + "% chance, " + precipitation.toFixed(1) + " mm) &mdash; flying in rain can be dangerous: it can short-circuit electronics, reduce visibility and control, and make surfaces slippery on landing. Consider waiting for drier conditions.";
+    rainWarning.innerHTML = "⚠️ Rain is likely on this route (" + chance.join(", ") + ") &mdash; flying in rain can be dangerous: it can short-circuit electronics, reduce visibility and control, and make surfaces slippery on landing. Consider waiting for drier conditions.";
     rainWarning.style.display = 'block';
   } else if (precipitation > 0 || precipitation_probability >= 20){
-    rainWarning.innerHTML = "⚠️ There's some chance of rain on this route (" + precipitation_probability.toFixed(0) + "% chance) &mdash; keep an eye on conditions before flying.";
+    rainWarning.innerHTML = "⚠️ There's some chance of rain on this route (" + chance[0] + ") &mdash; keep an eye on conditions before flying.";
     rainWarning.style.display = 'block';
   } else {
     rainWarning.style.display = 'none';

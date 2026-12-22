@@ -1385,7 +1385,7 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
     <div class="meta-row">
       <span>Distance <span id="distance"></span><span id="detourNote"></span></span>
       <span>Drone heading <span id="dronedir"></span>&deg;</span>
-      <span>Rain chance <span id="precipitation_probability"></span>%</span>
+      <span>Rain chance <span id="precipitation_probability"></span></span>
       <span>Precipitation <span id="precipitation"></span></span>
       <span>Visibility <span id="visibility"></span></span>
       <span>Temperature <span id="temperature"></span></span>
@@ -1404,6 +1404,18 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   <details class="panel" id="whatsNew">
     <summary>What's new</summary>
     <div class="disclosure-body">
+      <p class="changelog-date">22 Dec 2026</p>
+      <ul>
+        <li><b>48-hour outlook</b>: its colours follow the wind rule of the
+        plan (the wind at the drone's rating, or the gusts at 1.3× it), so
+        it no longer marks hours as bad that can be flown.</li>
+        <li><b>Shared links</b> also carry the permit to fly higher and
+        whether the buildings' effect on the wind is counted, so a link
+        gives the same plan. Opening one doesn't change your own
+        settings.</li>
+        <li><b>Past hours</b> without a rain chance or visibility in the
+        archived forecast show a dash for it.</li>
+      </ul>
       <p class="changelog-date">7 Dec 2026</p>
       <ul>
         <li><b>The hour in the link</b>: the address bar and Share this route
@@ -1705,8 +1717,8 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   <!-- Bump data-updated (and the What's new list) on every release.
        If the GitHub repo is reachable, the latest commit date
        replaces it automatically when it's newer. -->
-  <p class="updated" id="lastUpdated" data-updated="2026-12-07">
-    Updated <time id="lastUpdatedDate" datetime="2026-12-07">7 Dec 2026</time>
+  <p class="updated" id="lastUpdated" data-updated="2026-12-22">
+    Updated <time id="lastUpdatedDate" datetime="2026-12-22">22 Dec 2026</time>
   </p>
 
   <script>
