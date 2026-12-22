@@ -415,6 +415,22 @@ export function renderHazardInfo(r){
   hazardInfo.style.display = 'block';
 }
 
+// How old the map data is, after the building and restricted-site lines.
+// d: { at (ms), stale } or null (couldn't be had: already said there).
+// stale: no map server had newer data.
+export function renderMapAge(el, d, what){
+  if (!d || !isFinite(d.at)) return;
+  var days = (Date.now() - d.at) / 86400e3;
+  if (!d.stale && days < 3) return;
+  var date = new Date(d.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  var note = document.createElement('span');
+  if (d.stale) note.className = 'warning-hint';
+  note.textContent = d.stale
+    ? ' \u26A0\uFE0F No map server had up-to-date data just now, so this uses map data from ' + date + ': ' + what + ' added since then aren\u2019t being checked.'
+    : ' Map data from ' + date + '.';
+  el.appendChild(note);
+}
+
 export function renderBaselineSavings(s){
   var travel120 = s.travel120, travelopt = s.travelopt;
   document.getElementById('savingsText').style.display = isFinite(travel120) ? '' : 'none';
@@ -659,6 +675,9 @@ function renderResult(R, ctx){
       hazardData: R.hazardFound ? {} : null, hazards: R.hazards, ignored: R.ignoredHazards, avoidance: R.avoidance,
       leftCheckedArea: R.hazardCheck.leftCheckedArea, deviationM: R.hazardCheck.deviationM, halfWidthUsed: R.hazardCheck.halfWidthUsed
     });
+    const mapData = R.mapData || {};
+    renderMapAge(document.getElementById('buildingInfo'), mapData.buildings, 'buildings');
+    renderMapAge(document.getElementById('hazardInfo'), mapData.sites, 'restricted sites');
 
     if (R.baseline){
         document.getElementById('flyWarning').style.display = 'none';
