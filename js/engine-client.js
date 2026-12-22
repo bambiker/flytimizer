@@ -8,9 +8,12 @@
 // updates and 'done'. The forecast, map data and country lookup don't
 // serve a shared server's address, so for those it asks the page to
 // fetch ({ t: 'fetch' }) from the person's own connection, and the page
-// hands the answer back (POST /reply).
+// hands the answer back (POST /reply). It can also call a fetch off
+// ('cancel'), and has the page keep map data between visits ('save',
+// 'load': map-store.js).
 
 import { decodeResult, encodeResult } from './engine-codec.js';
+import { loadMapTiles, saveMapTiles } from './map-store.js';
 
 // Tests and local work set window.FLYTIMIZER_ENGINE_URL ('' runs the
 // engine in the page).
@@ -53,6 +56,7 @@ export function compute(kind, req, hooks){
 async function localCompute(kind, req, hooks){
   var engine = await import(new URL(ENGINE_MODULE, import.meta.url).href);
   engine.osmHooks.retrying = hooks.retrying || function(){};
+  if (engine.tileIO){ engine.tileIO.load = loadMapTiles; engine.tileIO.save = saveMapTiles; }
   var r = kind === 'plan' ? await engine.computePlan(req, hooks) : await engine.computeConditions(req);
   return decodeResult(encodeResult(r));
 }
@@ -70,20 +74,30 @@ async function remoteCompute(kind, req, hooks){
     return fetch(ENGINE_URL + '/reply', { method: 'POST', body: JSON.stringify(answer), headers: { 'Content-Type': 'text/plain' } })
       .catch(function(err){ console.warn('Engine reply failed:', err); });
   }
+  var fetching = {};   // id -> its AbortController
   async function fetchFor(m){
-    var answer;
+    var answer, own = fetching[m.id] = new AbortController();
+    function stop(){ own.abort(); }
+    controller.signal.addEventListener('abort', stop);
+    if (controller.signal.aborted) stop();
     try {
-      var r = await fetch(m.url, { method: m.method, headers: m.headers, body: m.body, signal: controller.signal });
+      var r = await fetch(m.url, { method: m.method, headers: m.headers, body: m.body, signal: own.signal });
       answer = { session: session, id: m.id, status: r.status, contentType: r.headers.get('content-type'), body: await r.text() };
     } catch (err){
-      if (controller.signal.aborted) return;
+      if (own.signal.aborted) return;
       answer = { session: session, id: m.id, error: true };
+    } finally {
+      controller.signal.removeEventListener('abort', stop);
+      delete fetching[m.id];
     }
     reply(answer);
   }
   function handle(m){
     if (m.t === 'session') session = m.id;
     else if (m.t === 'fetch') fetchFor(m);
+    else if (m.t === 'cancel'){ if (fetching[m.id]) fetching[m.id].abort(); }
+    else if (m.t === 'load') loadMapTiles(m.keys).then(function(tiles){ reply({ session: session, id: m.id, status: 200, body: JSON.stringify(tiles) }); });
+    else if (m.t === 'save') saveMapTiles(m.tiles);
     else if (m.t === 'stage' && hooks.stage) hooks.stage(m.key);
     else if (m.t === 'retry' && hooks.retrying) hooks.retrying(m.msg);
     else if (m.t === 'result') resolveResult(m.r);
@@ -93,7 +107,7 @@ async function remoteCompute(kind, req, hooks){
   (async function(){
     var res;
     try {
-      res = await fetch(ENGINE_URL + '/' + kind, { method: 'POST', body: encodeResult(Object.assign({ cacheId: pageCacheId() }, req)), signal: controller.signal,
+      res = await fetch(ENGINE_URL + '/' + kind, { method: 'POST', body: encodeResult(Object.assign({ cacheId: pageCacheId(), mapStore: true }, req)), signal: controller.signal,
         headers: { 'Content-Type': 'text/plain' } });
     } catch (err){
       resolveResult(controller.signal.aborted ? { stale: true } : { error: 'engine' });
