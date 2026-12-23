@@ -89,6 +89,21 @@ export function saveSettings(){
   storageSet(SETTINGS_KEY, readSettings());
 }
 
+// A sample route for a first look: open country in the Napa hills, with no
+// restricted site near it. The person's own last place stays remembered.
+var EXAMPLE = { from: [38.4250, -122.3700], to: [38.4390, -122.3840] };
+export function showExample(){
+  if (marker !== 0) return;
+  var last = storageGet(LAST_PLACE_KEY);
+  setstartloc(EXAMPLE.from[0], EXAMPLE.from[1]);
+  setDestination(EXAMPLE.to[0], EXAMPLE.to[1]);
+  if (last) storageSet(LAST_PLACE_KEY, last);
+  else try { localStorage.removeItem(LAST_PLACE_KEY); } catch (e){}
+  map.fitBounds([EXAMPLE.from, EXAMPLE.to], { padding: [40, 40], maxZoom: 16 });
+  track('try_example', {});
+  getHeight();
+}
+
 export function rememberStartPoint(lat, lng){
   storageSet(LAST_PLACE_KEY, { lat: lat, lng: lng });
 }
@@ -188,6 +203,9 @@ export function initSharedState(){
   if (restored) track('open_shared_link', { kind: restored });
   if (!restored){
     applySettings(storageGet(SETTINGS_KEY));
+    // A link to a drone only (?drone=mini4pro, from the guides).
+    var drone = new URLSearchParams(location.search).get('drone');
+    if (drone && Object.prototype.hasOwnProperty.call(DRONE_PRESETS, drone)) applySettings({ drone: drone });
     var last = storageGet(LAST_PLACE_KEY);
     if (last && typeof last.lat === 'number' && typeof last.lng === 'number'){
       map.setView([last.lat, last.lng], 14);

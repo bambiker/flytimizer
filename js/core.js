@@ -172,6 +172,8 @@ export function markerLocation(sd, mark){
 function updateResetButton(){
   var btn = document.getElementById('resetBtn');
   if (btn) btn.hidden = marker === 0;
+  var example = document.getElementById('exampleBtn');
+  if (example) example.hidden = marker !== 0;
 }
 
 // Start over: removes both markers, so the next map click or search
