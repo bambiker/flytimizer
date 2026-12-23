@@ -1018,6 +1018,23 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   font-size: 14px;
 }
 
+/* Phones: a plan's battery under its time, and the two mission downloads
+   side by side under Share, with short labels. */
+.plan-detail .unit{ white-space: nowrap; }
+.label-short{ display: none; }
+@media (max-width: 560px){
+  .plan-tabs{ gap: 6px; }
+  .plan-tab{ padding-left: 7px; padding-right: 7px; }
+  .plan-sep{ display: none; }
+  .plan-batt{ display: block; }
+  .result-actions{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .result-actions .btn{ width: 100%; margin: 0; }
+  .result-actions > .btn, .wpml-buttons .btn:only-child{ grid-column: 1 / -1; }
+  .wpml-buttons .btn:not(:only-child){ padding-left: 4px; padding-right: 4px; font-size: 14px; }
+  .wpml-buttons .btn:not(:only-child) .label-long{ display: none; }
+  .wpml-buttons .btn:not(:only-child) .label-short{ display: inline; }
+}
+
 @media (prefers-reduced-motion: reduce){
   *{ transition: none !important; animation: none !important; }
 }
@@ -1153,7 +1170,7 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   </section>
 
   <details class="panel" id="sitesPanel">
-    <summary>Restricted areas: <span id="sitesSummary">all avoided</span></summary>
+    <summary><span>Restricted areas: <span id="sitesSummary">all avoided</span></span></summary>
     <div class="disclosure-body">
       <p class="field-note">No-fly zones under the local rules are always
       avoided. Untick the sites below you don't need to avoid.</p>
@@ -1173,7 +1190,7 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   </details>
 
   <details class="panel" id="droneConfigPanel">
-      <summary>Drone details: <span id="droneSummaryName">DJI Neo 2</span> &middot; speeds, battery, payload</summary>
+      <summary><span>Drone details: <span id="droneSummaryName">DJI Neo 2</span> &middot; speeds, battery, payload</span></summary>
       <div class="disclosure-body">
       <div class="field-grid">
         <label class="field">
@@ -1404,6 +1421,11 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   <details class="panel" id="whatsNew">
     <summary>What's new</summary>
     <div class="disclosure-body">
+      <p class="changelog-date">23 Dec 2026</p>
+      <ul>
+        <li><b>Clearer on a phone</b>: each plan's time and battery are on
+        their own lines, and the mission downloads sit side by side.</li>
+      </ul>
       <p class="changelog-date">22 Dec 2026</p>
       <ul>
         <li><b>48-hour outlook</b>: its colours follow the wind rule of the
@@ -1717,8 +1739,8 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   <!-- Bump data-updated (and the What's new list) on every release.
        If the GitHub repo is reachable, the latest commit date
        replaces it automatically when it's newer. -->
-  <p class="updated" id="lastUpdated" data-updated="2026-12-22">
-    Updated <time id="lastUpdatedDate" datetime="2026-12-22">22 Dec 2026</time>
+  <p class="updated" id="lastUpdated" data-updated="2026-12-23">
+    Updated <time id="lastUpdatedDate" datetime="2026-12-23">23 Dec 2026</time>
   </p>
 
   <script>

@@ -78,7 +78,9 @@ export function renderPlanTabs(){
     if (status){
       detail = PEOPLE_STATUS_LABEL[status.state] || '';
     } else if (plan.out && plan.back && isFinite(plan.totalTime)){
-      detail = formatDuration(plan.totalTime) + (isFinite(plan.totalBatt) ? ' · ' + fmtPct(plan.totalBatt) : '');
+      // A line breaks between "11 min" and "47 s", never inside them.
+      detail = formatDuration(plan.totalTime).replace(/[\d.]+ [a-z]+/g, '<span class="unit">$&</span>') +
+        (isFinite(plan.totalBatt) ? '<span class="plan-sep"> · </span><span class="plan-batt">' + fmtPct(plan.totalBatt) + '</span>' : '');
     }
     btn.innerHTML = '<span class="plan-title">' + PLAN_TITLES[key] + '</span><span class="plan-detail">' + (detail || 'no safe option') + '</span>';
   });
@@ -204,8 +206,8 @@ export function renderPlan(){
         finishAction: 'goHome'
       });
     } else {
-      missions.push({ label: 'Download outbound mission', filename: prefix + 'outbound.kmz', waypoints: profileWaypoints(r.terrainSamples, out.prof), speedMS: speedOut, finishAction: 'autoLand' });
-      if (back) missions.push({ label: 'Download return mission', filename: prefix + 'return.kmz', waypoints: profileWaypoints(r.terrainBack, back.prof), speedMS: speedBack, finishAction: 'autoLand' });
+      missions.push({ label: 'Download outbound mission', short: 'Outbound', filename: prefix + 'outbound.kmz', waypoints: profileWaypoints(r.terrainSamples, out.prof), speedMS: speedOut, finishAction: 'autoLand' });
+      if (back) missions.push({ label: 'Download return mission', short: 'Return', filename: prefix + 'return.kmz', waypoints: profileWaypoints(r.terrainBack, back.prof), speedMS: speedBack, finishAction: 'autoLand' });
     }
   }
   lastRoute = missions.length ? { missions: missions, droneModel: c.droneModel } : null;
@@ -214,7 +216,8 @@ export function renderPlan(){
   var wpmlBox = document.getElementById('wpmlButtons');
   if (wpmlBox){
     wpmlBox.innerHTML = missions.map(function(m, k){
-      return '<button class="btn btn-ghost" data-action="download" data-arg="' + k + '">' + m.label + '</button>';
+      return '<button class="btn btn-ghost" data-action="download" data-arg="' + k + '" aria-label="' + m.label + '">' +
+        '<span class="label-long">' + m.label + '</span>' + (m.short ? '<span class="label-short">↓ ' + m.short + ' mission</span>' : '') + '</button>';
     }).join('');
   }
 
