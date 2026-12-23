@@ -17,7 +17,7 @@ import { addToHomeScreen, initInstall } from './install.js';
 import { hideNotice } from './notice.js';
 import { clearPlans, selectPlan } from './plans.js';
 import { syncRangeLayer } from './range.js';
-import { clearPlannedAt, initSharedState, shareRoute } from './share.js';
+import { clearPlannedAt, initSharedState, shareRoute, showExample } from './share.js';
 import { initSiteSettings } from './sites.js';
 import { backToNow, resetForecastOffset, setForecastOffset, startReplay } from './weather.js';
 import { downloadWPML } from './wpml.js';
@@ -48,6 +48,7 @@ var ACTIONS = {
   conditions: checkConditions,
   calculate: getHeight,
   share: shareRoute,
+  example: showExample,
   reset: startOver,
   plan: selectPlan,
   forecast: function(hour){ setForecastOffset(Number(hour)); },

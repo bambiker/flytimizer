@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Flytimizer by Windrone — Fastest Drone Altitude for Your Route</title>
+<title>Drone Flight Planner for Wind: Best Altitude, Range &amp; Battery | Flytimizer by Windrone</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Free drone flight planner: finds the altitude that saves the most flight time and battery on your route, using live wind forecasts, terrain, buildings and no-fly areas. Export DJI waypoint missions.">
 <link rel="canonical" href="https://bambiker.github.io/flytimizer/">
@@ -14,14 +14,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Flytimizer by Windrone">
 <meta property="og:url" content="https://bambiker.github.io/flytimizer/">
-<meta property="og:title" content="Flytimizer by Windrone — Fastest Drone Altitude for Your Route">
+<meta property="og:title" content="Drone Flight Planner for Wind: Best Altitude, Range &amp; Battery | Flytimizer by Windrone">
 <meta property="og:description" content="Live wind, terrain, buildings and no-fly areas — find the altitude that saves the most flight time and battery.">
 <meta property="og:image" content="https://bambiker.github.io/flytimizer/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Flytimizer: a drone route's altitude profile over terrain, with live wind">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Flytimizer by Windrone — Fastest Drone Altitude for Your Route">
+<meta name="twitter:title" content="Drone Flight Planner for Wind: Best Altitude, Range &amp; Battery | Flytimizer by Windrone">
 <meta name="twitter:description" content="Live wind, terrain, buildings and no-fly areas — find the altitude that saves the most flight time and battery.">
 <meta name="twitter:image" content="https://bambiker.github.io/flytimizer/og-image.png">
 
@@ -32,11 +32,12 @@
   "name": "Flytimizer",
   "alternateName": "Flytimizer by Windrone",
   "creator": { "@type": "Organization", "name": "Windrone" },
+  "isAccessibleForFree": true,
   "url": "https://bambiker.github.io/flytimizer/",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any (web browser)",
   "description": "Drone flight planner that finds the altitude saving the most flight time and battery on a route, using live wind forecasts, terrain elevation, buildings and restricted areas.",
-  "dateModified": "2026-10-20",
+  "dateModified": "2026-12-23",
   "featureList": [
     "Best altitude for each leg from hourly wind forecasts at several heights",
     "Fastest, least-battery and fewer-people route plans",
@@ -408,6 +409,15 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   font-size: 13px;
   margin: 0;
 }
+.link-btn{
+  background: none; border: 0; padding: 4px 0; font: inherit; color: var(--accent-2);
+  text-decoration: underline; cursor: pointer;
+}
+.about{ margin: 28px 0; max-width: 68ch; }
+.about h2{ font-size: 20px; margin: 0 0 8px; }
+.about h3{ font-size: 16px; margin: 18px 0 4px; }
+.about p{ margin: 0; color: var(--muted); }
+.about a{ color: var(--accent-2); }
 .lede-more{ margin: -6px 0 16px; }
 
 .field-grid{
@@ -829,6 +839,13 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
 .range-info p{ margin: 0 0 6px; }
 .range-guide{ margin-left: 14px; font-size: 13px; color: var(--accent-text); }
 .range-toggle{ display:inline-flex; align-items:center; gap:6px; color: var(--muted); font-size: 13px; cursor:pointer; }
+/* Fingers need more room than a mouse. */
+@media (pointer: coarse){
+  details.more > summary{ padding: 10px 0; }
+  input[type="checkbox"]{ width: 20px; height: 20px; flex: none; }
+  .field-check input{ margin-top: 0; }
+  .field-check, .range-toggle{ min-height: 40px; align-items: center; }
+}
 .savings{
   color: var(--muted);
   font-size: 14px;
@@ -1058,7 +1075,7 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   <header class="topbar">
     <div class="brand-row">
       <h1><svg class="logo" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" stroke="none"/></svg> Flytimizer <span class="by-brand">by Windrone</span></h1>
-      <p class="subtitle">Fly (Time & Battery) Optimizer</p>
+      <p class="subtitle">Free drone flight planner: the best altitude for your route in today's wind</p>
     </div>
     <button class="btn btn-ghost btn-install" id="installBtn" data-action="install" hidden>Add to home screen</button>
   </header>
@@ -1120,7 +1137,8 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   </section>
 
   <p class="lede"><span class="step">2</span> Tap the map (or search) for the start point, then tap
-  again for the destination &mdash; the best heights are worked out right away.</p>
+  again for the destination &mdash; the best heights are worked out right away.
+  <button type="button" class="link-btn" id="exampleBtn" data-action="example">Or try an example route</button></p>
 
   <section class="panel map-panel">
     <div id="map"></div>
@@ -1418,6 +1436,19 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
 
   <script type="module" src="js/app.js"></script>
 
+  <section class="about">
+    <h2>Plan a drone flight around the wind</h2>
+    <p>Flytimizer checks heights from 30 to 120 m along your route, against the hourly wind forecast, the terrain, buildings and restricted areas, and picks the best one for each leg. It's free, works in the browser and needs no sign-up.</p>
+    <h3>What altitude is best for a drone in wind?</h3>
+    <p>Usually low into a headwind, because the wind is weaker near the ground. With a tailwind, higher can be faster for a drone that holds its airspeed. <a href="guides/best-drone-altitude-in-wind.html">Best altitude in wind, with examples</a></p>
+    <h3>How far can my drone fly and come back?</h3>
+    <p>It depends on the drone, the wind and the direction. Set only a start point and the map shows the round-trip range with a 20% battery reserve. <a href="guides/drone-range-and-wind-limits-by-model.html">Range and wind limits of 18 drones</a></p>
+    <h3>Is it too windy to fly my drone?</h3>
+    <p>Flytimizer rules out a height when the wind there reaches the drone's rating, or the gusts 1.3× it, and shows the next 48 hours so you can pick a calmer one. <a href="guides/drone-battery-in-wind.html">How wind affects the battery</a></p>
+    <h3>Can I fly the plan with a DJI drone?</h3>
+    <p>Yes, with a drone that works with DJI Pilot 2: download the plan as a waypoint mission (.kmz) and open it there. Check it against the local rules and conditions first.</p>
+  </section>
+
   <details class="panel" id="whatsNew">
     <summary>What's new</summary>
     <div class="disclosure-body">
@@ -1425,6 +1456,12 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
       <ul>
         <li><b>Clearer on a phone</b>: each plan's time and battery are on
         their own lines, and the mission downloads sit side by side.</li>
+        <li><b>Try an example route</b> with one tap, to see what a plan
+        looks like. On a phone, checkboxes and small headings are easier
+        to tap.</li>
+        <li><b>New guide</b>: <a href="guides/drone-range-and-wind-limits-by-model.html">range
+        and wind limits of 18 drones</a>, each a link that opens the planner
+        with that drone.</li>
       </ul>
       <p class="changelog-date">22 Dec 2026</p>
       <ul>
