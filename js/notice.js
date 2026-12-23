@@ -41,6 +41,9 @@ export function showNotice(id, message, opts){
   box.appendChild(close);
   box.hidden = false;
   if (copy){ copy.focus(); copy.select(); }
+  // The button can be far from its message (on a phone, below the settings).
+  var r = box.getBoundingClientRect();
+  if (id === 'calcNotice' && (r.top < 0 || r.bottom > window.innerHeight)) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 export function hideNotice(id){

@@ -205,6 +205,7 @@ h1 .logo{
   position: sticky; bottom: 12px; z-index: 1000;
   margin: 0 0 12px;
 }
+.results:not([style*="none"]) ~ .calc-bar{ position: static; } /* on a phone: not over the result (layout.js) */
 .calc-bar .btn{ margin: 0; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
 .calc-bar .btn.busy{ opacity: .85; }
 
@@ -1454,6 +1455,8 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
     <div class="disclosure-body">
       <p class="changelog-date">23 Dec 2026</p>
       <ul>
+        <li><b>The result right after the map</b> on a phone, with the
+        settings below it.</li>
         <li><b>Clearer on a phone</b>: each plan's time and battery are on
         their own lines, and the mission downloads sit side by side.</li>
         <li><b>Try an example route</b> with one tap, to see what a plan
