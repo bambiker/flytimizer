@@ -14,6 +14,7 @@ import { clearRouteLayers, initMap } from './map-view.js';
 import { onMissionChange } from './mission.js';
 import { wakeEngine } from './engine-client.js';
 import { addToHomeScreen, initInstall } from './install.js';
+import { initLayout } from './layout.js';
 import { hideNotice } from './notice.js';
 import { clearPlans, selectPlan } from './plans.js';
 import { syncRangeLayer } from './range.js';
@@ -101,6 +102,7 @@ document.getElementById('rangeToggle').addEventListener('change', function(e){
 initMap();
 initSiteSettings();
 initSharedState();
+initLayout();
 initInstall();
 // With both points on the map there's nothing left to choose: calculate.
 setOnDestinationPlaced(function(){
