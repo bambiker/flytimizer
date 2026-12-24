@@ -593,6 +593,11 @@ export async function calcHeight(gen) {
     const hooks = {
       stage: function(key){ if (!stale()) Progress.stage(key); },
       retrying: function(msg){ if (!stale()) Progress.retrying(msg); },
+      waking: function(on){
+        if (stale()) return;
+        if (on) Progress.retrying('Starting the calculation server… (up to a minute or so)');
+        else Progress.stage('hazards');
+      },
       stale: stale,
       onPeople: function(u){ calcDone.then(function(done){ if (done) done.onPeople(u); }); },
       done: function(r){ if (r) track('people_under_route', { people: Math.round(r.people) }); }
@@ -604,7 +609,7 @@ export async function calcHeight(gen) {
       resolveCalcDone(null);
       showNotice('calcNotice', R.error === 'busy'
         ? 'Too many calculations from your connection in the last few minutes. Please wait a little and try again.'
-        : 'Couldn’t reach Flytimizer’s calculation server. It may be starting up - trying again in a minute usually works.',
+        : 'Couldn’t reach Flytimizer’s calculation server. Please check your connection, or try again in a few minutes.',
         { action: { label: 'Try again', name: 'calculate' } });
       Progress.finish(false);
       track('calculate', { result: R.error === 'busy' ? 'engine_busy' : 'engine_error' });

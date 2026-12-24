@@ -66,7 +66,8 @@ export async function checkConditions(){
     var inp = readFlightInputs(mission);
     var results = await Promise.all([
       compute('conditions', { place: { lat: place.lat, lng: place.lng }, mission: mission, inp: inp, battery: readBatteryFields(),
-                              altPermit: altitudePermitChecked(), now: now.getTime() }),
+                              altPermit: altitudePermitChecked(), now: now.getTime() },
+              { waking: function(on){ btn.textContent = on ? 'Starting the server…' : 'Checking…'; } }),
       place.mine ? checkGpsCountry(place.lat, place.lng).catch(function(){ return null; }) : null
     ]);
     var C = results[0], gpsCheck = results[1];
@@ -74,7 +75,7 @@ export async function checkConditions(){
       track('conditions_check', { result: C.error === 'busy' ? 'engine_busy' : 'engine_error' });
       showNotice('searchNotice', C.error === 'busy'
         ? 'Too many calculations from your connection in the last few minutes. Please wait a little and try again.'
-        : 'Couldn’t reach Flytimizer’s calculation server. It may be starting up - trying again in a minute usually works.');
+        : 'Couldn’t reach Flytimizer’s calculation server. Please check your connection, or try again in a few minutes.');
       return;
     }
     var sats = C.sats, kp = C.kp;
