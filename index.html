@@ -390,6 +390,13 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
 .conditions .cond-row{ display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 10px; }
 .conditions dt{ color: var(--muted); }
 .conditions dd{ margin: 0; }
+.conditions .cond-verdict{ margin: 0 0 10px; font-weight: 600; }
+.conditions.cond-go, .conditions.cond-part, .conditions.cond-no{ border-left-width: 6px; border-radius: 8px; padding: 12px 14px; }
+.conditions.cond-go{ border-left-color: #22a06b; background: rgba(34,160,107,0.14); }
+.conditions.cond-part{ border-left-color: #e0a100; background: rgba(224,161,0,0.14); }
+.conditions.cond-no{ border-left-color: var(--danger); background: rgba(224,49,49,0.16); }
+.conditions .cond-alert{ border: 1px solid var(--danger); border-radius: 6px; padding: 8px; background: var(--danger-bg); }
+.conditions .cond-gps{ padding: 4px 10px; font-size: 13px; margin-right: 6px; }
 .wind-plot{ margin: 14px 0 4px; max-width: 520px; }
 .wind-plot svg{ display: block; width: 100%; height: auto; }
 .wind-plot figcaption{ margin-top: 6px; color: var(--muted); font-size: 13px; }

@@ -41,6 +41,46 @@ function row(label, html){
   return '<div class="cond-row"><dt>' + label + '</dt><dd>' + html + '</dd></div>';
 }
 
+// Whether the wind lets the drone fly at all the heights allowed here, some
+// or none: { cls, html } for the card's color and first line, the same in
+// words. c: the engine's ceiling.
+export function windVerdict(c, heights, legalCapM){
+  var top = Math.min(heights[heights.length - 1], legalCapM);
+  if (c.ceilingM === null) return c.limit === 'legal'
+    ? { cls: 'cond-no', html: 'No height from ' + fmtLen(heights[0]) + ' up is allowed here' }
+    : { cls: 'cond-no', html: 'Too windy to fly at every height' };
+  if (c.limit === 'legal' || c.limit === 'top') return { cls: 'cond-go', html: 'The wind is fine at every height allowed here, ' + fmtLen(heights[0]) + ' to ' + fmtLen(top) };
+  return { cls: 'cond-part', html: 'The wind is fine only up to ' + fmtLen(c.ceilingM) + ': too windy above' };
+}
+
+// The GPS check with a start point already on the map: it's about where this
+// device says it is, not about that point. Straight away when the site may
+// already use the location; else with a button, not to ask out of the blue.
+function gpsRowInto(dd){
+  function check(){
+    dd.textContent = 'Checking your device’s position…';
+    navigator.geolocation.getCurrentPosition(function(pos){
+      checkGpsCountry(pos.coords.latitude, pos.coords.longitude).then(function(a){
+        dd.innerHTML = gpsCheckHtml(a, pos.coords.accuracy);
+        markGpsRow(dd.parentNode, a);
+        track('gps_check', { result: a.status, from: 'conditions' });
+      }, function(){ dd.textContent = 'Couldn’t compare your location with your network.'; });
+    }, function(){
+      dd.textContent = 'Couldn’t get this device’s location (it may be turned off or not allowed for this site).';
+    }, { timeout: 15000 });
+  }
+  if (!navigator.geolocation){ dd.textContent = 'This browser can’t share its location, so it can’t be checked.'; return; }
+  function offer(){
+    dd.innerHTML = '<button type="button" class="btn btn-ghost cond-gps">Check my GPS</button> Compares where this device says it is with the country of its internet connection, to spot GPS spoofing.';
+    dd.querySelector('button').addEventListener('click', check);
+  }
+  if (!navigator.permissions || !navigator.permissions.query) return offer();
+  navigator.permissions.query({ name: 'geolocation' }).then(function(p){ if (p.state === 'granted') check(); else offer(); }, offer);
+}
+function markGpsRow(el, a){
+  if (a.status === 'likely' || a.status === 'possible') el.classList.add('cond-alert');
+}
+
 export function hideConditions(){
   var card = document.getElementById('conditionsCard');
   if (card) card.hidden = true;
@@ -81,11 +121,13 @@ export async function checkConditions(){
     }
     var sats = C.sats, kp = C.kp;
     chooseUnits(C.rules);
-    var html = '', plot = '';
+    var html = '', plot = '', verdict = null;
     if (gpsCheck){
       html += row('GPS position check', gpsCheckHtml(gpsCheck, place.accuracy) +
         (gpsCheck.status === 'likely' || gpsCheck.status === 'possible' ? ' The figures below are for the reported position: click where you really are on the map and press Conditions here again.' : ''));
       track('gps_check', { result: gpsCheck.status, from: 'conditions' });
+    } else {
+      html += row('GPS position check', '');
     }
 
     html += row('Satellites', sats
@@ -116,14 +158,15 @@ export async function checkConditions(){
           : '.';
       }
       html += row('Highest height in this wind', top);
-      plot = windPlotHtml({ heights: heights, ws: c.ws, gust: c.estgust, limits: C.limits });
+      plot = windPlotHtml({ heights: heights, ws: c.ws, gust: c.estgust, limits: C.limits, ceilingM: c.ceilingM, legalCapM: C.legalCapM });
+      verdict = windVerdict(c, heights, C.legalCapM);
 
       var ext = C.rangeExt;
       drawRangeOutline(place.lat, place.lng, C.ranges, true);
       html += row('Farthest round trip', !C.battery ? 'Enter the drone’s battery figures to see its range.'
         : !ext ? (C.rangeWindBlocked ? 'Too windy for this drone in every direction right now.' : 'Not enough battery for a round trip in any direction right now.')
-        : 'Up to <strong>' + fmtDist(ext.far.distM) + '</strong> toward the ' + compassWord(ext.far.bearing) +
-          (ext.far.distM - ext.near.distM > 0.05 * ext.far.distM ? ', ' + fmtDist(ext.near.distM) + ' toward the ' + compassWord(ext.near.bearing) : ' in every direction') +
+        : 'Up to <strong>' + fmtDist(ext.far.distM) + '</strong>' +
+          (ext.far.distM - ext.near.distM > 0.05 * ext.far.distM ? ' toward the ' + compassWord(ext.far.bearing) + ', ' + fmtDist(ext.near.distM) + ' toward the ' + compassWord(ext.near.bearing) : ' in every direction') +
           ' and back, keeping a ' + BATTERY_RESERVE_PCT + '% reserve (dashed outline on the map).');
     } else {
       html += row('Wind', 'Couldn’t load the wind forecast right now, so the height and range can’t be worked out.');
@@ -132,7 +175,12 @@ export async function checkConditions(){
     var when = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     card.innerHTML = '<p class="cond-head">Conditions ' + (place.mine ? 'at your location' : 'at the start point') +
       ', ' + escapeHtml(when) + ' — ' + escapeHtml(document.getElementById('droneModel').selectedOptions[0].textContent) + '</p>' +
-      '<dl>' + html + '</dl>' + plot;
+      (verdict ? '<p class="cond-verdict">' + verdict.html + '</p>' : '') + '<dl>' + html + '</dl>' + plot;
+    card.classList.remove('cond-go', 'cond-part', 'cond-no');
+    if (verdict) card.classList.add(verdict.cls);
+    var first = card.querySelector('.cond-row');   // the GPS check
+    if (gpsCheck) markGpsRow(first, gpsCheck); else if (!place.mine) gpsRowInto(first.querySelector('dd'));
+    else first.querySelector('dd').textContent = 'Couldn’t compare your location with your network.';
     card.hidden = false;
     track('conditions_check', { result: C.forecast ? 'ok' : 'no_forecast', satellites: sats ? sats.total : -1, kp: kp === null ? -1 : kp });
   } finally {

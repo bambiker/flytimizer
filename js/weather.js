@@ -60,7 +60,7 @@ export function forecastHourInfo(json, idx, windres){
   var w10 = H.wind_speed_10m[idx] / 3.6, w80 = H.wind_speed_80m[idx] / 3.6, w120 = H.wind_speed_120m[idx] / 3.6;
   var g10 = H.wind_gusts_10m[idx] / 3.6;
   var gf = w10 > 0.1 ? Math.min(Math.max(g10 / w10, 1), 3) : 1;
-  // The power law between 10 and 80 m, as the engine's (a straight line with hardly any wind).
+  // The power law between 10 and 80 m, close to the engine's smooth curve (a straight line with hardly any wind).
   var w30 = w10 >= 0.5 && w80 >= 0.5 ? w10 * Math.pow(3, Math.log(w80 / w10) / Math.log(8)) : w10 * 50 / 70 + w80 * 20 / 70;
   var gustLow = w30 * gf, gustHigh = w120 * gf;
   var pp = H.precipitation_probability[idx] || 0, pr = H.precipitation[idx] || 0;
