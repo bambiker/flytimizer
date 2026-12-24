@@ -28,6 +28,63 @@ export function wakeEngine(){
   try { fetch(ENGINE_URL + '/health', { cache: 'no-store' }).catch(function(){}); } catch (e){}
 }
 
+// Until the server answers, a calculation keeps trying: it may be asleep,
+// restarting or cut off for a moment. For totalMs in all; the message
+// that it's starting comes at the first failure, or after slowMs without
+// an answer.
+export var RETRY = { totalMs: 90000, everyMs: 3000, slowMs: 6000, healthMs: 20000, maxSends: 5 };
+
+// fetch, with its own time limit for the answer to start (its body may
+// take longer), called off with signal too.
+async function fetchWithin(url, opts, ms, signal){
+  var own = new AbortController();
+  function stop(){ own.abort(); }
+  signal.addEventListener('abort', stop);
+  if (signal.aborted) stop();
+  var timer = setTimeout(stop, ms);
+  try { return await fetch(url, Object.assign({ signal: own.signal }, opts)); }
+  finally { clearTimeout(timer); }
+}
+
+function wait(ms, signal){
+  return new Promise(function(resolve){
+    var timer = setTimeout(done, ms);
+    function done(){ clearTimeout(timer); signal.removeEventListener('abort', done); resolve(); }
+    signal.addEventListener('abort', done);
+    if (signal.aborted) done();
+  });
+}
+
+// Sends the calculation, and again once the server is up (/health) if it
+// couldn't be reached. Resolves to the response, or null when time is up.
+// Only a calculation that never started is sent again: one that broke off
+// halfway may be what stopped the server.
+async function connect(kind, body, signal, waking){
+  var end = performance.now() + RETRY.totalMs;
+  function left(){ return end - performance.now(); }
+  var slow = setTimeout(waking, RETRY.slowMs);
+  try {
+    for (var sends = 0; sends < RETRY.maxSends && left() > 0 && !signal.aborted; sends++){
+      try {
+        var res = await fetchWithin(ENGINE_URL + '/' + kind, { method: 'POST', body: body, headers: { 'Content-Type': 'text/plain' } }, left(), signal);
+        // 502-504: the host answers for a server that isn't up.
+        if (res.status < 502 || res.status > 504) return res;
+      } catch (err){
+        if (signal.aborted || navigator.onLine === false) return null;
+      }
+      waking();
+      for (var up = false; !up && left() > RETRY.everyMs && !signal.aborted;){
+        await wait(RETRY.everyMs, signal);
+        if (signal.aborted) return null;
+        up = await fetchWithin(ENGINE_URL + '/health', { cache: 'no-store' }, Math.min(RETRY.healthMs, Math.max(left(), 1)), signal)
+          .then(function(r){ return r.ok; }, function(){ return false; });
+      }
+      if (!up) return null;
+    }
+    return null;
+  } finally { clearTimeout(slow); }
+}
+
 // Where the engine is when it runs in the page.
 export var ENGINE_MODULE = (typeof window !== 'undefined' && window.FLYTIMIZER_ENGINE_MODULE) || '../engine/engine.js';
 
@@ -44,9 +101,10 @@ function pageCacheId(){
 }
 
 // kind: 'plan' (req and hooks as the engine's computePlan: stage, stale,
-// onPeople, done, plus retrying(msg)) or 'conditions'. Resolves to the
-// result, or { error: 'engine' | 'busy' } when the server can't be
-// reached or is refusing calculations for now.
+// onPeople, done, plus retrying(msg)) or 'conditions'; both can have
+// waking(true) while the server isn't answering yet, and waking(false)
+// once it does. Resolves to the result, or { error: 'engine' | 'busy' }
+// when the server can't be reached or is refusing calculations for now.
 export function compute(kind, req, hooks){
   return ENGINE_URL ? remoteCompute(kind, req, hooks || {}) : localCompute(kind, req, hooks || {});
 }
@@ -105,14 +163,17 @@ async function remoteCompute(kind, req, hooks){
     else if (m.t === 'done' && hooks.done) hooks.done(m.r);
   }
   (async function(){
-    var res;
-    try {
-      res = await fetch(ENGINE_URL + '/' + kind, { method: 'POST', body: encodeResult(Object.assign({ cacheId: pageCacheId(), mapStore: true }, req)), signal: controller.signal,
-        headers: { 'Content-Type': 'text/plain' } });
-    } catch (err){
+    var saidWaking = false;
+    var res = await connect(kind, encodeResult(Object.assign({ cacheId: pageCacheId(), mapStore: true }, req)), controller.signal, function(){
+      if (saidWaking || controller.signal.aborted) return;
+      saidWaking = true;
+      if (hooks.waking) hooks.waking(true);
+    });
+    if (!res || controller.signal.aborted){
       resolveResult(controller.signal.aborted ? { stale: true } : { error: 'engine' });
       return;
     }
+    if (saidWaking && hooks.waking) hooks.waking(false);
     if (!res.ok || !res.body){
       resolveResult({ error: res.status === 429 ? 'busy' : 'engine' });
       return;
