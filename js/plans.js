@@ -131,6 +131,16 @@ export function renderPlan(){
 
   document.getElementById('heightfore').innerHTML = out ? lenNum(c.heights[out.i]) : '&mdash;';
   document.getElementById('heightback').innerHTML = back ? lenNum(c.heights[back.i]) : '&mdash;';
+  // Under 30 m (engine: only when nothing higher is safe): what the map
+  // data doesn't have is a danger there.
+  var lowOut = out && c.heights[out.i] < 30, lowBack = back && c.heights[back.i] < 30;
+  var lowNote = document.getElementById('lowFlightNote');
+  if (lowNote){
+    lowNote.style.display = lowOut || lowBack ? 'block' : 'none';
+    lowNote.textContent = lowOut || lowBack ? '⚠️ No height from ' + fmtLen(30) + ' up is safe here' +
+      (lowOut && lowBack ? '' : ' for the ' + (lowOut ? 'outbound' : 'return') + ' leg') + ', so this plan flies at ' +
+      fmtLen(c.heights[(lowOut ? out : back).i]) + '. Trees, poles and power lines aren’t in the map data and can reach that high: check the whole way by eye first.' : '';
+  }
   document.getElementById('unitFore').textContent = lenUnit();
   document.getElementById('unitBack').textContent = lenUnit();
   // A leg flown slower than the mission speed (least battery) says

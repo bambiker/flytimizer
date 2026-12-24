@@ -1314,6 +1314,7 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
     </div>
 
     <div class="fly-warning" id="flyWarning" style="display:none"></div>
+    <div class="fly-warning" id="lowFlightNote" style="display:none"></div>
 
     <div class="plan-tabs" id="planTabs" role="tablist" aria-label="Route plan" style="display:none">
       <button class="plan-tab active" id="planFastBtn" role="tab" aria-selected="true" data-action="plan" data-arg="fast"><span class="plan-title">Fastest</span></button>
@@ -1429,7 +1430,7 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
 
     <p class="hint" style="margin-top:12px">We only check heights
     between 30m and 120m above the ground, and never above the local
-    legal limit.</p>
+    legal limit. When none of them is safe, we also try 20m.</p>
     </details>
   </section>
 
@@ -1457,6 +1458,9 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
       <ul>
         <li><b>Fewer "couldn't reach the server" messages</b>: while the
         calculation server is starting, the page says so and keeps trying.</li>
+        <li><b>20 m when nothing higher is safe</b>, in strong wind over open
+        ground for instance, with a warning to check for trees and
+        wires.</li>
       </ul>
       <p class="changelog-date">23 Dec 2026</p>
       <ul>
@@ -1714,8 +1718,10 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
         <li>Wind isn't uniform with height, so a route grounded by a
         high-wind warning near the ground can still be flyable higher
         up.</li>
-        <li>We won't recommend flying below 30m — besides clearance
-        margins, it also cuts noise disturbance noticeably. We'll
+        <li>We recommend 30m or higher — besides clearance
+        margins, it also cuts noise disturbance noticeably. Only when
+        no such height is safe do we try 20m, with a warning: trees,
+        poles and power lines aren't in the map data. We'll
         keep you at least 20m above the tallest building OpenStreetMap
         knows about near your route, shown in faint orange on the map —
         climbing over buildings is simpler and safer than weaving
