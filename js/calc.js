@@ -470,7 +470,15 @@ function noSafeReasons(why, limits, rating){
   if (legs.some(function(l){ return l.terrain; })) bits.push('the terrain changes too steeply to stay between the minimum clearance and ' + fmtLen(MAX_AGL_M) + ' above ground');
   if (!bits.length) return null;
   var hs = (why.out || why.back).heights;
-  return { bits: bits, heights: hs.length ? (hs.length > 1 ? fmtLen(hs[0]) + '–' + fmtLen(hs[hs.length - 1]) : fmtLen(hs[0])) : null };
+  // Then LOW_HEIGHT_M was checked too (the engine says so).
+  var low = why.low, lowNote = '';
+  if (low){
+    var ends = [low.beside.start ? 'takeoff' : null, low.beside.dest ? 'destination' : null].filter(Boolean);
+    lowNote = ' ' + fmtLen(low.heightM) + ' was checked too: ' + (ends.length
+      ? 'there are buildings too close to the ' + ends.join(' and the ') + ' to fly that low.'
+      : 'no safe way was found that low either.');
+  }
+  return { low: lowNote, bits: bits, heights: hs.length ? (hs.length > 1 ? fmtLen(hs[0]) + '–' + fmtLen(hs[hs.length - 1]) : fmtLen(hs[0])) : null };
 }
 
 // When a leg has no flyable height: say which leg(s) and why.
@@ -513,7 +521,7 @@ export function renderNoSafeHeightWarning(r){
     : reasonBits.join(' and ');
   document.getElementById('savingsText').style.display = 'none';
   var flyWarning = document.getElementById('flyWarning');
-  flyWarning.textContent = "We can't recommend a safe height for the " + legs.join(' and ') + " leg: " + lead + ". Consider a faster drone, a different time, or don't fly.";
+  flyWarning.textContent = "We can't recommend a safe height for the " + legs.join(' and ') + " leg: " + lead + "." + (exact ? exact.low : '') + " Consider a faster drone, a different time, or don't fly.";
   flyWarning.style.display = 'block';
 }
 

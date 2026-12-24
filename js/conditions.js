@@ -17,6 +17,7 @@ import { hideNotice, showNotice } from './notice.js';
 import { compassWord, drawRangeOutline } from './range.js';
 import { altitudePermitChecked } from './rules.js';
 import { chooseUnits, escapeHtml, fmtDist, fmtLen, fmtSpeed } from './units.js';
+import { windPlotHtml } from './wind-plot.js';
 
 export function kpLabel(kp){
   if (kp >= 7) return 'severe geomagnetic storm — GPS may be unreliable';
@@ -80,7 +81,7 @@ export async function checkConditions(){
     }
     var sats = C.sats, kp = C.kp;
     chooseUnits(C.rules);
-    var html = '';
+    var html = '', plot = '';
     if (gpsCheck){
       html += row('GPS position check', gpsCheckHtml(gpsCheck, place.accuracy) +
         (gpsCheck.status === 'likely' || gpsCheck.status === 'possible' ? ' The figures below are for the reported position: click where you really are on the map and press Conditions here again.' : ''));
@@ -115,6 +116,7 @@ export async function checkConditions(){
           : '.';
       }
       html += row('Highest height in this wind', top);
+      plot = windPlotHtml({ heights: heights, ws: c.ws, gust: c.estgust, limits: C.limits });
 
       var ext = C.rangeExt;
       drawRangeOutline(place.lat, place.lng, C.ranges, true);
@@ -130,7 +132,7 @@ export async function checkConditions(){
     var when = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     card.innerHTML = '<p class="cond-head">Conditions ' + (place.mine ? 'at your location' : 'at the start point') +
       ', ' + escapeHtml(when) + ' — ' + escapeHtml(document.getElementById('droneModel').selectedOptions[0].textContent) + '</p>' +
-      '<dl>' + html + '</dl>';
+      '<dl>' + html + '</dl>' + plot;
     card.hidden = false;
     track('conditions_check', { result: C.forecast ? 'ok' : 'no_forecast', satellites: sats ? sats.total : -1, kp: kp === null ? -1 : kp });
   } finally {
