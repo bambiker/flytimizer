@@ -32,7 +32,8 @@ export function wakeEngine(){
 // restarting or cut off for a moment. For totalMs in all; the message
 // that it's starting comes at the first failure, or after slowMs without
 // an answer.
-export var RETRY = { totalMs: 90000, everyMs: 3000, slowMs: 6000, healthMs: 20000, maxSends: 5 };
+// (Tests set window.FLYTIMIZER_RETRY_MS.)
+export var RETRY = { totalMs: (typeof window !== 'undefined' && window.FLYTIMIZER_RETRY_MS) || 90000, everyMs: 3000, slowMs: 6000, healthMs: 20000, maxSends: 5 };
 
 // fetch, with its own time limit for the answer to start (its body may
 // take longer), called off with signal too.
