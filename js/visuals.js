@@ -130,7 +130,7 @@ export function renderCompassRose(droneDeg, windPoints){
   legend += '</g>';
 
   var svg =
-    '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Compass showing the drone\'s outbound heading and the direction each wind is blowing toward, at 20, 80 and 120 meters">' +
+    '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Compass showing the drone\'s outbound heading and the direction each wind is blowing toward, at 30, 80 and 120 meters">' +
       '<text x="' + cx + '" y="14" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="' + VIZ_COLORS.muted + '">HEADING (OUT) vs WIND FLOW</text>' +
       ring + ticks + windArrows + droneArrow + legend +
     '</svg>';
