@@ -390,6 +390,9 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
 .conditions .cond-row{ display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 10px; }
 .conditions dt{ color: var(--muted); }
 .conditions dd{ margin: 0; }
+.wind-plot{ margin: 14px 0 4px; max-width: 520px; }
+.wind-plot svg{ display: block; width: 100%; height: auto; }
+.wind-plot figcaption{ margin-top: 6px; color: var(--muted); font-size: 13px; }
 @media (max-width: 560px){
   .conditions .cond-row{ grid-template-columns: 1fr; gap: 2px; }
 }
@@ -1623,7 +1626,8 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
         <li><b>Conditions here</b> button: for the start point or your
         location, the predicted number of navigation satellites overhead,
         the Kp index (GPS space weather), the highest height today's wind
-        allows for your drone, and its round-trip range.</li>
+        allows for your drone, its round-trip range, and a plot of the wind
+        and gusts by height against what the drone can take.</li>
         <li><b>GPS spoofing check</b>: a warning when your device's location
         is in another country than your internet connection and time zone
         say &mdash; like the fake position at Beirut airport.</li>
