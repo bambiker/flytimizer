@@ -110,9 +110,9 @@ export async function checkConditions(){
         var i = heights.indexOf(c.ceilingM);
         top = 'Up to <strong>' + fmtLen(c.ceilingM) + '</strong> above the ground (wind ' + fmtSpeed(c.w.ws[i]) + ', gusts ~' + fmtSpeed(c.w.estgust[i]) + ' there)';
         top += c.limit === 'legal' ? ' — the legal limit here; the wind would allow more.'
-          : c.limit === 'gust' ? ' — at ' + fmtLen(heights[c.at]) + ' gusts reach ~' + fmtSpeed(c.w.estgust[c.at]) + ', over the ' + fmtSpeed(C.limits.gust) + ' this drone can take in gusts (' + GUST_RATING_FACTOR + ' × its ' + fmtSpeed(inp.windResistance) + ' rating).'
-          : c.limit === 'wind' ? ' — at ' + fmtLen(heights[c.at]) + ' the wind reaches ~' + fmtSpeed(c.w.ws[c.at]) + ', at or over this drone’s ' + fmtSpeed(inp.windResistance) + ' wind rating.'
-          : c.limit === 'speed' ? ' — at ' + fmtLen(heights[c.at]) + ' the wind is as fast as the drone.'
+          : c.limit === 'gust' ? ' — above that, gusts pass the ' + fmtSpeed(C.limits.gust) + ' this drone can take (' + GUST_RATING_FACTOR + ' × its ' + fmtSpeed(inp.windResistance) + ' rating).'
+          : c.limit === 'wind' ? ' — above that, the wind reaches this drone’s ' + fmtSpeed(inp.windResistance) + ' wind rating.'
+          : c.limit === 'speed' ? ' — above that, the wind is as fast as the drone.'
           : '.';
       }
       html += row('Highest height in this wind', top);
