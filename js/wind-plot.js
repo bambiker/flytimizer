@@ -40,7 +40,7 @@ export function windPlotHtml(r){
     grid += '<line x1="' + X(k / su) + '" x2="' + X(k / su) + '" y1="' + Y(top) + '" y2="' + Y(bottom) + '" stroke="' + VIZ_COLORS.line + '" stroke-width="0.5"/>' +
       text(X(k / su), H - padB + 14, k, 'text-anchor="middle"');
   }
-  step = unitsImperial ? 100 : 30;
+  step = unitsImperial ? 100 : 20;
   for (k = Math.ceil(bottom * hu / step) * step; k <= top * hu + 1; k += step){
     grid += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + Y(k / hu) + '" y2="' + Y(k / hu) + '" stroke="' + VIZ_COLORS.line + '" stroke-width="0.5"/>' +
       text(padL - 6, Number(Y(k / hu)) + 4, k, 'text-anchor="end"');
@@ -65,5 +65,5 @@ export function windPlotHtml(r){
       '<text transform="translate(10,' + (H - padB + padT) / 2 + ') rotate(-90)" text-anchor="middle" fill="' + VIZ_COLORS.muted + '">height (' + lenUnit() + ')</text>' +
     '</g>' +
     series(r.ws, r.limits.wind, mWind, VIZ_COLORS.accent2) + series(r.gust, r.limits.gust, mGust, VIZ_COLORS.accent) +
-    '</svg><figcaption>' + says + ' In the open; it can be stronger beside tall buildings.</figcaption></figure>';
+    '</svg><figcaption>' + says + ' In the open; it can be stronger beside tall buildings. Between the forecast’s heights (10, 80 and 120 m) the wind follows the power law.</figcaption></figure>';
 }
