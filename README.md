@@ -52,7 +52,7 @@ The user selects two points on the map:
 
 **Start → Destination**
 
-FLYTIMIZER then evaluates candidate heights above ground from **30 m to 120 m** in 10 m steps, up to the local legal limit.
+FLYTIMIZER then evaluates candidate heights above ground from **30 m to 120 m** in 10 m steps, up to the local legal limit. When none of them is safe, it also tries 20 m, with a warning.
 
 For each altitude, the system considers factors including:
 

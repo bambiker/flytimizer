@@ -5,7 +5,7 @@
 Flytimizer is for drone pilots planning delivery, inspection or photo flights who want the fastest or least-battery altitude for a route, and a check against gusts, crosswind, terrain, buildings and restricted sites before flying.
 
 What it does:
-- Checks every height from 30 m to 120 m above ground, in 10 m steps, up to the local legal limit, and picks the best one for each leg (the outbound and return legs face opposite winds).
+- Checks every height from 30 m to 120 m above ground (and 20 m when none of those is safe), in 10 m steps, up to the local legal limit, and picks the best one for each leg (the outbound and return legs face opposite winds).
 - Uses the hourly wind forecast (Open-Meteo) at 10, 80 and 120 m, estimates gusts at each height, and rules out heights where the wind reaches the drone's rated wind resistance, the gusts reach 1.3× it, or the crosswind is too strong.
 - Works out the wind stretch by stretch along each leg (every ~30 m): the forecast at the nearest of up to 5 places along a long route, the slow-down from buildings at that spot, and the stretch's own heading.
 - Follows the terrain (Copernicus GLO-90 elevation), so heights stay above ground level along the whole route.
