@@ -14,10 +14,11 @@ import { BATTERY_RESERVE_PCT, GUST_RATING_FACTOR } from './labels.js';
 import { checkGpsCountry, gpsCheckHtml } from './spoof.js';
 import { currentMission } from './mission.js';
 import { hideNotice, showNotice } from './notice.js';
-import { compassWord, drawRangeOutline } from './range.js';
+import { compassWord, windFromText, drawRangeOutline } from './range.js';
 import { altitudePermitChecked } from './rules.js';
 import { chooseUnits, escapeHtml, fmtDist, fmtLen, fmtSpeed } from './units.js';
 import { windPlotHtml } from './wind-plot.js';
+import { conditionsVerdict } from './conditions-verdict.js';
 
 export function kpLabel(kp){
   if (kp >= 7) return 'severe geomagnetic storm — GPS may be unreliable';
@@ -37,32 +38,30 @@ function whereNow(){
   });
 }
 
-function row(label, html){
-  return '<div class="cond-row"><dt>' + label + '</dt><dd>' + html + '</dd></div>';
+// of: which check it is, for conditionsVerdict's alerts
+function row(label, html, of){
+  return '<div class="cond-row"' + (of ? ' data-of="' + of + '"' : '') + '><dt>' + label + '</dt><dd>' + html + '</dd></div>';
 }
 
-// Whether the wind lets the drone fly at all the heights allowed here, some
-// or none: { cls, html } for the card's color and first line, the same in
-// words. c: the engine's ceiling.
-export function windVerdict(c, heights, legalCapM){
-  var top = Math.min(heights[heights.length - 1], legalCapM);
-  if (c.ceilingM === null) return c.limit === 'legal'
-    ? { cls: 'cond-no', html: 'No height from ' + fmtLen(heights[0]) + ' up is allowed here' }
-    : { cls: 'cond-no', html: 'Too windy to fly at every height' };
-  if (c.limit === 'legal' || c.limit === 'top') return { cls: 'cond-go', html: 'The wind is fine at every height allowed here, ' + fmtLen(heights[0]) + ' to ' + fmtLen(top) };
-  return { cls: 'cond-part', html: 'The wind is fine only up to ' + fmtLen(c.ceilingM) + ': too windy above' };
+// Colors the card and its problem rows, and writes its first line.
+function paint(card, facts){
+  var v = conditionsVerdict(facts);
+  card.classList.remove('cond-go', 'cond-part', 'cond-no');
+  card.classList.add(v.cls);
+  card.querySelector('.cond-verdict').textContent = v.text;
+  card.querySelectorAll('.cond-row').forEach(function(el){ el.classList.toggle('cond-alert', v.alerts.indexOf(el.dataset.of) !== -1); });
 }
 
 // The GPS check with a start point already on the map: it's about where this
 // device says it is, not about that point. Straight away when the site may
 // already use the location; else with a button, not to ask out of the blue.
-function gpsRowInto(dd){
+function gpsRowInto(dd, onResult){
   function check(){
     dd.textContent = 'Checking your device’s position…';
     navigator.geolocation.getCurrentPosition(function(pos){
       checkGpsCountry(pos.coords.latitude, pos.coords.longitude).then(function(a){
         dd.innerHTML = gpsCheckHtml(a, pos.coords.accuracy);
-        markGpsRow(dd.parentNode, a);
+        onResult(a);
         track('gps_check', { result: a.status, from: 'conditions' });
       }, function(){ dd.textContent = 'Couldn’t compare your location with your network.'; });
     }, function(){
@@ -76,9 +75,6 @@ function gpsRowInto(dd){
   }
   if (!navigator.permissions || !navigator.permissions.query) return offer();
   navigator.permissions.query({ name: 'geolocation' }).then(function(p){ if (p.state === 'granted') check(); else offer(); }, offer);
-}
-function markGpsRow(el, a){
-  if (a.status === 'likely' || a.status === 'possible') el.classList.add('cond-alert');
 }
 
 export function hideConditions(){
@@ -121,13 +117,13 @@ export async function checkConditions(){
     }
     var sats = C.sats, kp = C.kp;
     chooseUnits(C.rules);
-    var html = '', plot = '', verdict = null;
+    var html = '', plot = '';
     if (gpsCheck){
       html += row('GPS position check', gpsCheckHtml(gpsCheck, place.accuracy) +
-        (gpsCheck.status === 'likely' || gpsCheck.status === 'possible' ? ' The figures below are for the reported position: click where you really are on the map and press Conditions here again.' : ''));
+        (gpsCheck.status === 'likely' || gpsCheck.status === 'possible' ? ' The figures below are for the reported position: click where you really are on the map and press Conditions here again.' : ''), 'gps');
       track('gps_check', { result: gpsCheck.status, from: 'conditions' });
     } else {
-      html += row('GPS position check', '');
+      html += row('GPS position check', '', 'gps');
     }
 
     html += row('Satellites', sats
@@ -135,8 +131,8 @@ export async function checkConditions(){
         sats.groups.map(function(g){ return g.label + ' ' + g.count; }).join(', ') + ')' +
         (sats.missing ? ' — some constellations couldn’t be loaded' : '') +
         '. A prediction from their orbits; buildings, hills and trees hide some.'
-      : 'Couldn’t load the satellite orbits right now.');
-    if (kp !== null) html += row('GPS space weather', 'Kp <strong>' + kp.toFixed(0) + '</strong>: ' + kpLabel(kp));
+      : 'Couldn’t load the satellite orbits right now.', 'sats');
+    if (kp !== null) html += row('GPS space weather', 'Kp <strong>' + kp.toFixed(0) + '</strong>: ' + kpLabel(kp), 'kp');
 
     var heights = C.heights;
     if (C.forecast){
@@ -157,9 +153,9 @@ export async function checkConditions(){
           : c.limit === 'speed' ? ' — above that, the wind is as fast as the drone.'
           : '.';
       }
-      html += row('Highest height in this wind', top);
+      if (c.wd) html += row('Wind direction', windFromText(heights, c.wd, C.legalCapM));   // (an older server doesn't send it)
+      html += row('Highest height in this wind', top, 'wind');
       plot = windPlotHtml({ heights: heights, ws: c.ws, gust: c.estgust, limits: C.limits, ceilingM: c.ceilingM, legalCapM: C.legalCapM });
-      verdict = windVerdict(c, heights, C.legalCapM);
 
       var ext = C.rangeExt;
       drawRangeOutline(place.lat, place.lng, C.ranges, true);
@@ -167,7 +163,7 @@ export async function checkConditions(){
         : !ext ? (C.rangeWindBlocked ? 'Too windy for this drone in every direction right now.' : 'Not enough battery for a round trip in any direction right now.')
         : 'Up to <strong>' + fmtDist(ext.far.distM) + '</strong>' +
           (ext.far.distM - ext.near.distM > 0.05 * ext.far.distM ? ' toward the ' + compassWord(ext.far.bearing) + ', ' + fmtDist(ext.near.distM) + ' toward the ' + compassWord(ext.near.bearing) : ' in every direction') +
-          ' and back, keeping a ' + BATTERY_RESERVE_PCT + '% reserve (dashed outline on the map).');
+          ' and back, keeping a ' + BATTERY_RESERVE_PCT + '% reserve (dashed outline on the map).', 'range');
     } else {
       html += row('Wind', 'Couldn’t load the wind forecast right now, so the height and range can’t be worked out.');
     }
@@ -175,12 +171,17 @@ export async function checkConditions(){
     var when = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     card.innerHTML = '<p class="cond-head">Conditions ' + (place.mine ? 'at your location' : 'at the start point') +
       ', ' + escapeHtml(when) + ' — ' + escapeHtml(document.getElementById('droneModel').selectedOptions[0].textContent) + '</p>' +
-      (verdict ? '<p class="cond-verdict">' + verdict.html + '</p>' : '') + '<dl>' + html + '</dl>' + plot;
-    card.classList.remove('cond-go', 'cond-part', 'cond-no');
-    if (verdict) card.classList.add(verdict.cls);
-    var first = card.querySelector('.cond-row');   // the GPS check
-    if (gpsCheck) markGpsRow(first, gpsCheck); else if (!place.mine) gpsRowInto(first.querySelector('dd'));
-    else first.querySelector('dd').textContent = 'Couldn’t compare your location with your network.';
+      '<p class="cond-verdict" role="status"></p><dl>' + html + '</dl>' + plot;
+    var facts = { heights: heights, legalCapM: C.legalCapM, ceiling: C.forecast ? C.ceiling : null, sats: sats, kp: kp, battery: C.battery, rangeExt: C.rangeExt, gps: gpsCheck };
+    paint(card, facts);
+    if (!gpsCheck){
+      var dd = card.querySelector('[data-of="gps"] dd');
+      if (place.mine) dd.textContent = 'Couldn’t compare your location with your network.';
+      else gpsRowInto(dd, function(a){
+        // (not when the card has been filled again meanwhile)
+        if (card.contains(dd)) paint(card, Object.assign(facts, { gps: a }));
+      });
+    }
     card.hidden = false;
     track('conditions_check', { result: C.forecast ? 'ok' : 'no_forecast', satellites: sats ? sats.total : -1, kp: kp === null ? -1 : kp });
   } finally {
