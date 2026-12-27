@@ -37,7 +37,7 @@
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any (web browser)",
   "description": "Drone flight planner that finds the altitude saving the most flight time and battery on a route, using live wind forecasts, terrain elevation, buildings and restricted areas.",
-  "dateModified": "2026-12-23",
+  "dateModified": "2026-12-27",
   "featureList": [
     "Best altitude for each leg from hourly wind forecasts at several heights",
     "Fastest, least-battery and fewer-people route plans",
@@ -396,6 +396,10 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
 .conditions.cond-part{ border-left-color: #e0a100; background: rgba(224,161,0,0.14); }
 .conditions.cond-no{ border-left-color: var(--danger); background: rgba(224,49,49,0.16); }
 .conditions .cond-alert{ border: 1px solid var(--danger); border-radius: 6px; padding: 8px; background: var(--danger-bg); }
+.conditions .cond-small{ color: var(--muted); font-size: 12px; }
+.conditions .fc-bars{ margin-top: 8px; max-width: 520px; }
+.fc-dark .fc-fill{ opacity: 0.35; }
+.fc-none .fc-fill{ background: var(--line); }
 .conditions .cond-gps{ padding: 4px 10px; font-size: 13px; margin-right: 6px; }
 .wind-plot{ margin: 14px 0 4px; max-width: 520px; }
 .wind-plot svg{ display: block; width: 100%; height: auto; }
@@ -1464,6 +1468,14 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   <details class="panel" id="whatsNew">
     <summary>What's new</summary>
     <div class="disclosure-body">
+      <p class="changelog-date">27 Dec 2026</p>
+      <ul>
+        <li><b>Conditions here: sites nearby</b>. The no-fly sites that
+        matter where you stand, and the schools, hospitals and the like
+        within 500 m, in the card and on the map.</li>
+        <li><b>Conditions here: when to fly</b>. The next good daylight
+        hours, by the wind, gusts and rain, with the sunset.</li>
+      </ul>
       <p class="changelog-date">24 Dec 2026</p>
       <ul>
         <li><b>Fewer "couldn't reach the server" messages</b>: while the
@@ -1801,8 +1813,8 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
   <!-- Bump data-updated (and the What's new list) on every release.
        If the GitHub repo is reachable, the latest commit date
        replaces it automatically when it's newer. -->
-  <p class="updated" id="lastUpdated" data-updated="2026-12-24">
-    Updated <time id="lastUpdatedDate" datetime="2026-12-24">24 Dec 2026</time>
+  <p class="updated" id="lastUpdated" data-updated="2026-12-27">
+    Updated <time id="lastUpdatedDate" datetime="2026-12-27">27 Dec 2026</time>
   </p>
 
   <script>
