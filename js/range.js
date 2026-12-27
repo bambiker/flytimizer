@@ -5,7 +5,7 @@
 import { BATTERY_RESERVE_PCT } from './labels.js';
 import { deg2rad } from './core.js';
 import { map, rangeLayer } from './map-view.js';
-import { fmtDist } from './units.js';
+import { fmtDist, fmtLen } from './units.js';
 
 var EARTH_RADIUS_M = 6371000;
 
@@ -19,6 +19,23 @@ export function destinationPoint(lat, lng, bearing, distM){
 }
 
 var COMPASS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+// The same to the nearest of 16, for where the wind comes from.
+var COMPASS_16 = ['north', 'north-northeast', 'northeast', 'east-northeast', 'east', 'east-southeast', 'southeast', 'south-southeast',
+  'south', 'south-southwest', 'southwest', 'west-southwest', 'west', 'west-northwest', 'northwest', 'north-northwest'];
+export function compassWord16(bearing){
+  return COMPASS_16[Math.round(((bearing % 360) + 360) % 360 / 22.5) % 16];
+}
+// Where the wind blows from, at the lowest height and at the highest one
+// allowed: in words and degrees. Once when it's about the same at both.
+export function windFromText(heights, wd, legalCapM){
+  var last = 0;
+  heights.forEach(function(h, i){ if (h <= legalCapM + 0.01) last = i; });
+  function from(d){ return 'from the <strong>' + compassWord16(d) + '</strong> (' + (Math.round(d) + 360) % 360 + '°)'; }
+  var turn = Math.abs(((wd[last] - wd[0]) % 360 + 540) % 360 - 180);
+  var same = turn < 10 && compassWord16(wd[0]) === compassWord16(wd[last]);
+  var text = from(wd[0]) + (same ? '' : ' at ' + fmtLen(heights[0]) + ', ' + from(wd[last]) + ' at ' + fmtLen(heights[last]));
+  return text.charAt(0).toUpperCase() + text.slice(1) + '.';
+}
 export function compassWord(bearing){
   return COMPASS[Math.round(((bearing % 360) + 360) % 360 / 45) % 8];
 }
