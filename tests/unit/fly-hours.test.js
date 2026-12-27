@@ -62,6 +62,14 @@ test('the sites: named, with the distance; names can\'t inject markup; chosen ki
   assert.deepEqual(nearbyFacts(n, []).inside, ['airport/airfield']);
 });
 
+test('no-fly sites further out in the drone\'s range: listed apart, and not a warning for this spot', () => {
+  const n = nearby({ rangeChecked: true, rangeM: 7000, sites: [site({ type: 'prison', noFly: true, buffer: 1000, distM: 4000, bearing: 180, level: 'range' })] });
+  assert.match(nearbyHtml(n, rules, [], true), /No-fly, within the drone’s range<\/strong>: Prison, about 4\.00 km south\..*Marked on the map/s);
+  assert.doesNotMatch(nearbyHtml(n, rules, [], false), /Marked on the map/);
+  assert.deepEqual([nearbyFacts(n, []).inside, nearbyFacts(n, []).near], [[], []]);
+  assert.match(nearbyHtml(nearby({ rangeChecked: false }), rules, []), /wasn’t checked/);
+});
+
 test('nothing found says where it looked; not checked never reads as nothing there', () => {
   assert.match(nearbyHtml(nearby(), rules, []), /None found in OpenStreetMap/);
   for (const o of [{ checked: false, farChecked: false }, { farChecked: false }]){

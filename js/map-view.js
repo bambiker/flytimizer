@@ -69,6 +69,9 @@ export function showAltRoute(path){
   altRouteLine.setLatLngs((path || []).map(function(p){ return [p.lat, p.lng]; }));
 }
 
+// (also in index.html, for the legend)
+var SITE_COLORS = { noFly: '#e5002b', care: '#ffd000' };
+
 export function renderHazardsAndRoute(hazards, buildings, path, ignored){
   altRouteLine.setLatLngs([]);
   hazardLayer.clearLayers();
@@ -81,14 +84,17 @@ export function renderHazardsAndRoute(hazards, buildings, path, ignored){
       : L.circle([hz.lat, hz.lng], Object.assign({ radius: hz.radius }, style));
     shape.bindTooltip(label).addTo(hazardLayer);
   });
-  for (var i = 0; i < hazards.length; i++){
-    var hz = hazards[i];
+  // No-fly sites red, the ones only not to fly over yellow; the red ones
+  // last, on top.
+  var drawn = hazards.filter(function(h){ return !h.noFly; }).concat(hazards.filter(function(h){ return h.noFly; }));
+  for (var i = 0; i < drawn.length; i++){
+    var hz = drawn[i];
     var label = HAZARD_TYPE_LABEL[hz.type] || 'Restricted area';
     if (hz.name) label += ' \u2014 ' + escapeHtml(hz.name);
     var hazardStyle = hz.noFly
-      ? { color: '#7a1620', weight: 2, dashArray: '6 4', fillColor: '#7a1620', fillOpacity: 0.28 }
-      : { color: '#e6484f', weight: 2, fillColor: '#e6484f', fillOpacity: 0.22 };
-    if (hz.noFly) label = '\u26A0\uFE0F ' + label;
+      ? { className: 'site-nofly', color: SITE_COLORS.noFly, weight: 3, fillColor: SITE_COLORS.noFly, fillOpacity: 0.35 }
+      : { className: 'site-care', color: SITE_COLORS.care, weight: 2.5, fillColor: SITE_COLORS.care, fillOpacity: 0.3 };
+    label = (hz.noFly ? '\u26D4 No-fly: ' : 'Don\u2019t fly over: ') + label;
     var hazardShape = hz.polygon
       ? L.polygon(hz.polygon.map(function(p){ return [p.lat, p.lng]; }), hazardStyle)
       : L.circle([hz.lat, hz.lng], Object.assign({ radius: hz.radius }, hazardStyle));
@@ -98,7 +104,7 @@ export function renderHazardsAndRoute(hazards, buildings, path, ignored){
     // click inside it still sets a point.
     if (hz.clearance > hz.radius + 1){
       L.circle([hz.lat, hz.lng], {
-        radius: hz.clearance, color: hazardStyle.color, weight: 2.5, dashArray: '4 6', fill: false, opacity: 0.95
+        className: hazardStyle.className + '-ring', radius: hz.clearance, color: hazardStyle.color, weight: hz.noFly ? 3 : 1.5, fill: false, opacity: 0.95
       }).bindTooltip(label + ' \u2014 keep-out distance ' + fmtDist(hz.buffer), { sticky: true }).addTo(hazardLayer);
     }
   }

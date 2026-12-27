@@ -125,7 +125,7 @@ export async function checkConditions(){
     var html = '', plot = '', skipped = skippedSiteTypes();
     // (an older server sends neither the sites nor the hours)
     if (C.nearby){
-      html += row('Sites nearby', nearbyHtml(C.nearby, C.rules, skipped), 'sites');
+      html += row('Sites nearby', nearbyHtml(C.nearby, C.rules, skipped, marker !== 2), 'sites');
       // With a route on the map, its own sites are already drawn.
       if (marker !== 2){
         var split = splitHazards(C.nearby.sites, skipped);
