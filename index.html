@@ -396,6 +396,9 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
 .conditions.cond-part{ border-left-color: #e0a100; background: rgba(224,161,0,0.14); }
 .conditions.cond-no{ border-left-color: var(--danger); background: rgba(224,49,49,0.16); }
 .conditions .cond-alert{ border: 1px solid var(--danger); border-radius: 6px; padding: 8px; background: var(--danger-bg); }
+.site-key{ display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.site-key-nofly{ background: #e5002b; }
+.site-key-care{ background: #ffd000; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.35); }
 .conditions .cond-small{ color: var(--muted); font-size: 12px; }
 .conditions .fc-bars{ margin-top: 8px; max-width: 520px; }
 .fc-dark .fc-fill{ opacity: 0.35; }
@@ -1473,6 +1476,12 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
         <li><b>Conditions here: sites nearby</b>. The no-fly sites that
         matter where you stand, and the schools, hospitals and the like
         within 500 m, in the card and on the map.</li>
+        <li><b>No-fly and not recommended told apart</b>. On the map, no-fly
+        sites are solid red and places not to fly over, such as schools,
+        solid yellow. Conditions here also shows every no-fly site in the
+        drone's range.</li>
+        <li><b>More kindergartens found</b>, also those OpenStreetMap has
+        only as a building.</li>
         <li><b>Conditions here: when to fly</b>. The next good daylight
         hours, by the wind, gusts and rain, with the sunset.</li>
       </ul>
@@ -1763,7 +1772,7 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
         <li>Schools, kindergartens, hospitals, playgrounds, nursing
         homes, universities/colleges and power infrastructure are
         risky to fly over — we mark the ones OpenStreetMap knows about
-        in red on the map and route around them by at least 30m (or
+        in yellow on the map (no-fly sites are red) and route around them by at least 30m (or
         their real size, if bigger), since altitude alone doesn't
         make overflying them safe.</li>
         <li>Airports, military sites, prisons and similar sites are a
