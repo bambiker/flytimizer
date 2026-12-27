@@ -1,7 +1,8 @@
 // "Conditions here" button: a quick go/no-go for the start point (or,
 // with no point on the map yet, the person's current location) right
 // now, without planning a route - predicted navigation satellites and
-// the Kp index, the highest height today's wind allows for this drone,
+// the Kp index, the restricted sites nearby, the hours ahead worth flying
+// in, the highest height today's wind allows for this drone,
 // and the round-trip range in every direction. The engine works them
 // out (engine-client.js); this draws the card.
 
@@ -18,6 +19,10 @@ import { compassWord, windFromText, drawRangeOutline } from './range.js';
 import { altitudePermitChecked } from './rules.js';
 import { chooseUnits, escapeHtml, fmtDist, fmtLen, fmtSpeed } from './units.js';
 import { windPlotHtml } from './wind-plot.js';
+import { flyHoursHtml } from './fly-hours.js';
+import { renderHazardsAndRoute } from './map-view.js';
+import { nearbyFacts, nearbyHtml } from './nearby-sites.js';
+import { skippedSiteTypes, splitHazards } from './sites.js';
 import { conditionsVerdict } from './conditions-verdict.js';
 
 export function kpLabel(kp){
@@ -117,7 +122,17 @@ export async function checkConditions(){
     }
     var sats = C.sats, kp = C.kp;
     chooseUnits(C.rules);
-    var html = '', plot = '';
+    var html = '', plot = '', skipped = skippedSiteTypes();
+    // (an older server sends neither the sites nor the hours)
+    if (C.nearby){
+      html += row('Sites nearby', nearbyHtml(C.nearby, C.rules, skipped), 'sites');
+      // With a route on the map, its own sites are already drawn.
+      if (marker !== 2){
+        var split = splitHazards(C.nearby.sites, skipped);
+        renderHazardsAndRoute(split.avoided, [], [], split.ignored);
+      }
+    }
+    if (C.hours && C.hours.length) html += row('When to fly', flyHoursHtml(C.hours, place.lat, place.lng, now.getTime()), 'hours');
     if (gpsCheck){
       html += row('GPS position check', gpsCheckHtml(gpsCheck, place.accuracy) +
         (gpsCheck.status === 'likely' || gpsCheck.status === 'possible' ? ' The figures below are for the reported position: click where you really are on the map and press Conditions here again.' : ''), 'gps');
@@ -172,7 +187,8 @@ export async function checkConditions(){
     card.innerHTML = '<p class="cond-head">Conditions ' + (place.mine ? 'at your location' : 'at the start point') +
       ', ' + escapeHtml(when) + ' — ' + escapeHtml(document.getElementById('droneModel').selectedOptions[0].textContent) + '</p>' +
       '<p class="cond-verdict" role="status"></p><dl>' + html + '</dl>' + plot;
-    var facts = { heights: heights, legalCapM: C.legalCapM, ceiling: C.forecast ? C.ceiling : null, sats: sats, kp: kp, battery: C.battery, rangeExt: C.rangeExt, gps: gpsCheck };
+    var facts = { heights: heights, legalCapM: C.legalCapM, ceiling: C.forecast ? C.ceiling : null, sats: sats, kp: kp, battery: C.battery, rangeExt: C.rangeExt, gps: gpsCheck,
+                  sites: C.nearby ? nearbyFacts(C.nearby, skipped) : null };
     paint(card, facts);
     if (!gpsCheck){
       var dd = card.querySelector('[data-of="gps"] dd');

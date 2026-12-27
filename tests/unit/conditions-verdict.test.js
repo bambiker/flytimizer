@@ -35,3 +35,14 @@ test('yellow for a limit, or something that could not be checked', () => {
   [{ ceiling: { ceilingM: 39, limit: 'gust' } }, { kp: 4 }, { ceiling: null, rangeExt: null }, { sats: null }, { kp: null }, { sats: { total: 4, missing: 1 } }]
     .forEach(change => assert.equal(v(change).cls, 'cond-part', JSON.stringify(change)));
 });
+
+test('the sites nearby: red inside a keep-out distance or right by a school, yellow when close or not checked', () => {
+  const none = { checked: true, inside: [], near: [], on: [] }, s = change => v({ sites: Object.assign({}, none, change) });
+  assert.equal(s({}).cls, 'cond-go');
+  assert.equal(s({ inside: ['airport/airfield'] }).cls, 'cond-no');
+  assert.deepEqual(s({ inside: ['prison'] }).alerts, ['sites']);
+  assert.match(s({ inside: ['prison'] }).text, /^Problem: inside the keep-out distance of a no-fly site \(prison\)/);
+  assert.equal(s({ on: ['school'] }).cls, 'cond-no');
+  assert.equal(s({ near: ['airport/airfield'] }).cls, 'cond-part');
+  assert.equal(s({ checked: false }).cls, 'cond-part');
+});
