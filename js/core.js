@@ -187,13 +187,23 @@ export function clearMarkers(){
   updateResetButton();
 }
 
-// Called when a map click places the destination for the first time
+// Called when a map click places the destination, or a pin is moved from
+// the map's menu
 // (app.js: run the calculation straight away).
 var onDestinationPlaced = null;
 export function setOnDestinationPlaced(fn){ onDestinationPlaced = fn; }
 
+// Moves the start (1) or destination (2) pin of a route and works it out
+// again.
+export function movePin(sd, latlng){
+  var pin = sd === 1 ? marker1 : marker2;
+  pin.setLatLng(latlng);
+  markerLocation(sd, pin);
+  if (onDestinationPlaced) onDestinationPlaced();
+}
+
 // Map click: the first click places the start, the second the
-// destination, later clicks move the destination.
+// destination. Later clicks ask first (map-clicks.js).
 export function addMarker(e){
     // Add marker to map at click location; add popup window  
 
@@ -219,13 +229,6 @@ marker1.on('dragend', function() {
      marker2.on('dragend', function() {
    markerLocation(2, marker2);  
 });      
-        } else{
-            //Marker has already been added, so just change its location.
-                var lat = (e.latlng.lat);
-                var lng = (e.latlng.lng);
-                var newLatLng = new L.LatLng(lat, lng);
-                marker2.setLatLng(newLatLng);    
-                markerLocation(2, marker2);  
         }
         }
 }

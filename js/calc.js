@@ -316,12 +316,12 @@ export function renderBuildingInfo(r){
   } else if (buildings.count === 0){
     buildingInfo.innerHTML = "No buildings found near this route in OpenStreetMap, so no extra height is needed for obstacle clearance.";
   } else if (onRoute.length === 0){
-    buildingInfo.innerHTML = "Checked " + buildings.count + " building" + (buildings.count===1?'':'s') + " from OpenStreetMap near this route, but none of them are actually on the direct line, so none affect this route's altitude or path. Buildings are shown in faint orange on the map for reference.";
+    buildingInfo.innerHTML = "Checked " + buildings.count + " building" + (buildings.count===1?'':'s') + " from OpenStreetMap near this route, but none of them are actually on the direct line, so none affect this route's altitude or path. Buildings are outlined in faint orange on the map for reference.";
   } else {
     if (maxBuildingHeight > 0){
-      buildingInfo.innerHTML = "Checked " + buildings.count + " building" + (buildings.count===1?'':'s') + " from OpenStreetMap near this route, " + onRoute.length + " of which " + (onRoute.length===1?'sits':'sit') + " on the direct line &mdash; the tallest one we still climb over is about " + fmtLen(maxBuildingHeight) + ", so we won't recommend flying below " + fmtLen(r.minSafeAltitude) + ". Buildings are shown in faint orange on the map for reference.";
+      buildingInfo.innerHTML = "Checked " + buildings.count + " building" + (buildings.count===1?'':'s') + " from OpenStreetMap near this route, " + onRoute.length + " of which " + (onRoute.length===1?'sits':'sit') + " on the direct line &mdash; the tallest one we still climb over is about " + fmtLen(maxBuildingHeight) + ", so we won't recommend flying below " + fmtLen(r.minSafeAltitude) + ". Buildings are outlined in faint orange on the map for reference.";
     } else {
-      buildingInfo.innerHTML = "Checked " + buildings.count + " building" + (buildings.count===1?'':'s') + " from OpenStreetMap near this route, " + onRoute.length + " of which " + (onRoute.length===1?'sits':'sit') + " on the direct line &mdash; none of them need extra height, since the route detours around " + (onRoute.length===1?'it':'them') + " instead. Buildings are shown in faint orange on the map for reference.";
+      buildingInfo.innerHTML = "Checked " + buildings.count + " building" + (buildings.count===1?'':'s') + " from OpenStreetMap near this route, " + onRoute.length + " of which " + (onRoute.length===1?'sits':'sit') + " on the direct line &mdash; none of them need extra height, since the route detours around " + (onRoute.length===1?'it':'them') + " instead. Buildings are outlined in faint orange on the map for reference.";
     }
 
     if (avoidedForSimplicity.length > 0){
