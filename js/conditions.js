@@ -18,6 +18,7 @@ import { compassWord, windFromText, drawRangeOutline } from './range.js';
 import { altitudePermitChecked } from './rules.js';
 import { chooseUnits, escapeHtml, fmtDist, fmtLen, fmtSpeed } from './units.js';
 import { windPlotHtml } from './wind-plot.js';
+import { returnTableHtml } from './return-table.js';
 import { conditionsVerdict } from './conditions-verdict.js';
 
 export function kpLabel(kp){
@@ -171,7 +172,7 @@ export async function checkConditions(){
     var when = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     card.innerHTML = '<p class="cond-head">Conditions ' + (place.mine ? 'at your location' : 'at the start point') +
       ', ' + escapeHtml(when) + ' — ' + escapeHtml(document.getElementById('droneModel').selectedOptions[0].textContent) + '</p>' +
-      '<p class="cond-verdict" role="status"></p><dl>' + html + '</dl>' + plot;
+      '<p class="cond-verdict" role="status"></p><dl>' + html + '</dl>' + returnTableHtml(C.returnBattery) + plot;
     var facts = { heights: heights, legalCapM: C.legalCapM, ceiling: C.forecast ? C.ceiling : null, sats: sats, kp: kp, battery: C.battery, rangeExt: C.rangeExt, gps: gpsCheck };
     paint(card, facts);
     if (!gpsCheck){

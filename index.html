@@ -397,6 +397,17 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
 .conditions.cond-no{ border-left-color: var(--danger); background: rgba(224,49,49,0.16); }
 .conditions .cond-alert{ border: 1px solid var(--danger); border-radius: 6px; padding: 8px; background: var(--danger-bg); }
 .conditions .cond-gps{ padding: 4px 10px; font-size: 13px; margin-right: 6px; }
+.return-table{ margin: 14px 0 4px; max-width: 520px; }
+.return-table table{ border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.return-table caption{ text-align: left; font-weight: 600; margin-bottom: 6px; }
+.return-table th, .return-table td{ padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); text-align: right; }
+.return-table th:first-child{ text-align: left; }
+.return-table thead th{ color: var(--muted); font-weight: 400; font-size: 13px; }
+.return-table tbody th{ font-weight: 400; }
+.return-table td{ font-weight: 600; }
+.return-table .return-high{ color: var(--accent-text); }
+.return-table .return-no{ color: var(--danger); font-weight: 400; }
+.return-table p{ margin: 6px 0 0; color: var(--muted); font-size: 13px; }
 .wind-plot{ margin: 14px 0 4px; max-width: 520px; }
 .wind-plot svg{ display: block; width: 100%; height: auto; }
 .wind-plot figcaption{ margin-top: 6px; color: var(--muted); font-size: 13px; }
@@ -1633,7 +1644,8 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
         <li><b>Conditions here</b> button: for the start point or your
         location, the predicted number of navigation satellites overhead,
         the Kp index (GPS space weather), the highest height today's wind
-        allows for your drone, its round-trip range, and a plot of the wind
+        allows for your drone, its round-trip range, at what battery level to
+        turn back from each distance, and a plot of the wind
         and gusts by height against what the drone can take.</li>
         <li><b>GPS spoofing check</b>: a warning when your device's location
         is in another country than your internet connection and time zone
