@@ -389,7 +389,7 @@ export function renderHazardInfo(r){
     var detourText = avoidance.hazardsAvoided > 0
       ? "The route on the map now detours around " + avoidance.hazardsAvoided + " of them."
       : "The straight-line route already clears all of them.";
-    hazardInfo.innerHTML = "Found " + hazards.length + " restricted area" + (hazards.length===1?'':'s') + " (schools, hospitals, power infrastructure, airports and more) near this route, marked on the map: no-fly sites in <i class=\"site-key site-key-nofly\"></i>red, places not to fly over in <i class=\"site-key site-key-care\"></i>yellow, each with a ring for the keep-out distance the route stays outside. " + detourText + ignoredNote(r.ignored);
+    hazardInfo.innerHTML = "Found " + hazards.length + " restricted area" + (hazards.length===1?'':'s') + " (schools, hospitals, power infrastructure, airports and more) near this route, marked on the map: no-fly sites in <i class=\"site-key site-key-nofly\"></i>red, places not to fly over in <i class=\"site-key site-key-care\"></i>yellow, with a ring for the keep-out distance the route stays outside (the yellow ones only where the route passes close). " + detourText + ignoredNote(r.ignored);
 
     var trappedList = avoidance.trapped || [];
     if (trappedList.length > 0){

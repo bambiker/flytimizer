@@ -2,6 +2,7 @@
 
 import { initMapClicks } from './map-clicks.js';
 import { HAZARD_TYPE_LABEL } from './labels.js';
+import { hasRing } from './site-rings.js';
 import { escapeHtml, fmtDist, fmtLen } from './units.js';
 
 // Set by initMap(), which app.js calls once at start-up.
@@ -67,7 +68,18 @@ export function clearRouteLayers(){
 // The plan's own route solid, the other one (if any) dashed purple.
 export function showRouteLines(main, other){
   routeLine.setLatLngs((main || []).map(function(p){ return [p.lat, p.lng]; }));
+  showRings(main);
   showAltRoute(other);
+}
+
+// The sites' rings, each { site, ring }, on the map where they belong for
+// this route (site-rings.js).
+var siteRings = [];
+function showRings(path){
+  siteRings.forEach(function(r){
+    if (hasRing(r.site, path)) r.ring.addTo(hazardLayer);
+    else hazardLayer.removeLayer(r.ring);
+  });
 }
 
 export function showAltRoute(path){
@@ -80,6 +92,7 @@ var SITE_COLORS = { noFly: '#e5002b', care: '#ffd000' };
 export function renderHazardsAndRoute(hazards, buildings, path, ignored){
   altRouteLine.setLatLngs([]);
   hazardLayer.clearLayers();
+  siteRings = [];
   buildingLayer.clearLayers();
   (ignored || []).forEach(function(hz){
     var label = (HAZARD_TYPE_LABEL[hz.type] || 'Restricted area') + (hz.name ? ' \u2014 ' + escapeHtml(hz.name) : '') + ' (not avoided: your settings)';
@@ -107,12 +120,12 @@ export function renderHazardsAndRoute(hazards, buildings, path, ignored){
     // The keep-out distance the route steers around, so a detour is
     // explained on the map, not just in the text. Outline only: a
     // click inside it still sets a point.
-    if (hz.clearance > hz.radius + 1){
+    siteRings.push({ site: hz, ring:
       L.circle([hz.lat, hz.lng], {
         className: hazardStyle.className + '-ring', radius: hz.clearance, color: hazardStyle.color, weight: hz.noFly ? 3 : 1.5, fill: false, opacity: 0.95
-      }).bindTooltip(label + ' \u2014 keep-out distance ' + fmtDist(hz.buffer), { sticky: true }).addTo(hazardLayer);
-    }
+      }).bindTooltip(label + ' \u2014 keep-out distance ' + fmtDist(hz.buffer), { sticky: true }) });
   }
+  showRings(path);
   for (var j = 0; j < buildings.length; j++){
     var b = buildings[j];
     var buildingStyle = { renderer: buildingRenderer, pane: 'buildings', color: '#f2994a', weight: 1, fillColor: '#f2994a', fillOpacity: 0.2 };
