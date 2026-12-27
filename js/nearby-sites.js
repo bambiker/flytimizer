@@ -49,7 +49,7 @@ export function nearbyHtml(nearby, rules, skipped, onMap){
     if (!nearby.farChecked) parts.push('Airports, heliports and prisons further away <strong>weren’t checked</strong>: the map servers didn’t answer.');
     if (nearby.rangeChecked === false) parts.push('The rest of the drone’s range <strong>wasn’t checked</strong> for no-fly sites: the map servers didn’t answer.');
     if (!sites.length && !zones.length && nearby.farChecked) parts.push('None found in OpenStreetMap: no no-fly site ' + (nearby.rangeChecked ? 'within about ' + fmtDist(nearby.rangeM) : 'close enough to matter') + ', and no school, hospital or the like within ' + fmtDist(nearby.withinM) + '.');
-    else if (sites.length && onMap) parts.push('Marked on the map, with a ring for the keep-out distance; zoom in for the closest ones.');
+    else if (sites.length && onMap) parts.push('Marked on the map' + (noFly.length || inRange.length ? ', the no-fly ones with a ring for the keep-out distance' : '') + '; zoom in for the closest ones.');
   }
   return parts.join('<br>') + '<br><span class="cond-small">' + (rules.fallback ? 'Israel’s rules, as we don’t have this country’s: check them locally.'
     : 'By the rules for ' + escapeHtml(p.country) + ' and OpenStreetMap, which can miss sites. Check <a href="' + p.checkUrl + '" target="_blank" rel="noopener">' + p.checkLabel + '</a> before flying.') + '</span>';
