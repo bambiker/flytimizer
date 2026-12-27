@@ -2,7 +2,7 @@
 
 import { initMapClicks } from './map-clicks.js';
 import { HAZARD_TYPE_LABEL } from './labels.js';
-import { hasRing } from './site-rings.js';
+import { hasRing, keepOutLines } from './site-rings.js';
 import { escapeHtml, fmtDist, fmtLen } from './units.js';
 
 // Set by initMap(), which app.js calls once at start-up.
@@ -113,17 +113,22 @@ export function renderHazardsAndRoute(hazards, buildings, path, ignored){
       ? { className: 'site-nofly', color: SITE_COLORS.noFly, weight: 3, fillColor: SITE_COLORS.noFly, fillOpacity: 0.35 }
       : { className: 'site-care', color: SITE_COLORS.care, weight: 2.5, fillColor: SITE_COLORS.care, fillOpacity: 0.3 };
     label = (hz.noFly ? '\u26D4 No-fly: ' : 'Don\u2019t fly over: ') + label;
-    var hazardShape = hz.polygon
+    // (a site in several parts: each part by itself)
+    var hazardShape = hz.outline && hz.outline.length > 1
+      ? L.polygon(hz.outline.map(function(r){ return [r.map(function(p){ return [p.lat, p.lng]; })]; }), hazardStyle)
+      : hz.polygon
       ? L.polygon(hz.polygon.map(function(p){ return [p.lat, p.lng]; }), hazardStyle)
       : L.circle([hz.lat, hz.lng], Object.assign({ radius: hz.radius }, hazardStyle));
     hazardShape.bindTooltip(label).addTo(hazardLayer);
     // The keep-out distance the route steers around, so a detour is
     // explained on the map, not just in the text. Outline only: a
     // click inside it still sets a point.
+    // Round the site's real outline when the route keeps off that (an older
+    // server, and a site without a usable outline: a circle).
+    var ringStyle = { className: hazardStyle.className + '-ring', color: hazardStyle.color, weight: hz.noFly ? 3 : 1.5, fill: false, opacity: 0.95 };
     siteRings.push({ site: hz, ring:
-      L.circle([hz.lat, hz.lng], {
-        className: hazardStyle.className + '-ring', radius: hz.clearance, color: hazardStyle.color, weight: hz.noFly ? 3 : 1.5, fill: false, opacity: 0.95
-      }).bindTooltip(label + ' \u2014 keep-out distance ' + fmtDist(hz.buffer), { sticky: true }) });
+      (hz.outline ? L.polyline(keepOutLines(hz), ringStyle) : L.circle([hz.lat, hz.lng], Object.assign({ radius: hz.clearance }, ringStyle))
+      ).bindTooltip(label + ' \u2014 keep-out distance ' + fmtDist(hz.buffer), { sticky: true }) });
   }
   showRings(path);
   for (var j = 0; j < buildings.length; j++){
