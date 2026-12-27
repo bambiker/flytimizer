@@ -1,12 +1,14 @@
 // The Leaflet map and its layers (restricted areas, buildings, route).
 
-import { addMarker } from './core.js';
+import { initMapClicks } from './map-clicks.js';
 import { HAZARD_TYPE_LABEL } from './labels.js';
 import { escapeHtml, fmtDist, fmtLen } from './units.js';
 
 // Set by initMap(), which app.js calls once at start-up.
 export let map;
 export var buildingLayer, hazardLayer, routeLine, rangeLayer, altRouteLine;
+
+var buildingRenderer = null;
 
 export var OSM_DATA_CREDIT = 'Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
 
@@ -40,13 +42,16 @@ export function initMap(){
   // instead of piling up new layers each time. The round-trip range
   // outline goes first, so it sits underneath the rest.
   rangeLayer = L.layerGroup().addTo(map);
+  // Hundreds of outlines: on one canvas, under the sites and the route.
+  map.createPane('buildings').style.zIndex = 350;
+  buildingRenderer = L.canvas({ pane: 'buildings', tolerance: 2 });
   buildingLayer = L.layerGroup().addTo(map);
   hazardLayer = L.layerGroup().addTo(map);
   // A suggested route over fewer people (people.js), under the main one.
   altRouteLine = L.polyline([], { color: '#8b5cf6', weight: 4, opacity: 0.9, dashArray: '10 8', interactive: false }).addTo(map);
   routeLine = L.polyline([], { color: '#2f6fed', weight: 4, opacity: 0.85 }).addTo(map);
 
-  map.on('click', addMarker);
+  initMapClicks(map);
 }
 
 // Start over: removes the restricted areas, buildings, route and range.
@@ -110,13 +115,12 @@ export function renderHazardsAndRoute(hazards, buildings, path, ignored){
   }
   for (var j = 0; j < buildings.length; j++){
     var b = buildings[j];
-    L.circle([b.lat, b.lng], {
-      radius: b.radius,
-      color: '#f2994a',
-      weight: 1.5,
-      fillColor: '#f2994a',
-      fillOpacity: 0.16
-    }).bindTooltip('Building \u2014 ~' + fmtLen(b.height) + ' tall' + (b.heightSource === 'osm' ? '' : b.heightSource === 'ghsl' ? ' (area average, GHSL)' : ' (guess)')).addTo(buildingLayer);
+    var buildingStyle = { renderer: buildingRenderer, pane: 'buildings', color: '#f2994a', weight: 1, fillColor: '#f2994a', fillOpacity: 0.2 };
+    // Its real shape; a dot when the map (or an older server) has none.
+    (b.pts && b.pts.length > 2
+      ? L.polygon(b.pts.map(function(p){ return [p.lat, p.lng]; }), buildingStyle)
+      : L.circleMarker([b.lat, b.lng], Object.assign({ radius: 3 }, buildingStyle))
+    ).bindTooltip('Building \u2014 ~' + fmtLen(b.height) + ' tall' + (b.heightSource === 'osm' ? '' : b.heightSource === 'ghsl' ? ' (area average, GHSL)' : ' (guess)')).addTo(buildingLayer);
   }
   routeLine.setLatLngs(path.map(function(p){ return [p.lat, p.lng]; }));
   // A detour can swing well outside the view; zoom out to show the

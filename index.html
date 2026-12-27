@@ -209,6 +209,10 @@ h1 .logo{
 .calc-bar .btn{ margin: 0; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
 .calc-bar .btn.busy{ opacity: .85; }
 
+/* The menu of a click on the map once there's a route. */
+.move-menu .leaflet-popup-content{ margin: 8px; }
+.move-menu .btn{ display: block; width: 100%; margin: 0; padding: 8px 10px; font-size: 13px; white-space: nowrap; }
+.move-menu .btn + .btn{ margin-top: 6px; }
 /* Start (A) and destination (B) pins on the map. */
 .route-pin{ background: none; border: 0; }
 .route-pin .pin-dot{
@@ -1480,6 +1484,10 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
         sites are solid red and places not to fly over, such as schools,
         solid yellow. Conditions here also shows every no-fly site in the
         drone's range.</li>
+        <li><b>A map easier to look into</b>. Buildings are drawn in their
+        real shape instead of circles, and with a route on the map a click
+        no longer moves the destination: it offers to move the destination
+        or the start there.</li>
         <li><b>More kindergartens found</b>, also those OpenStreetMap has
         only as a building.</li>
         <li><b>Conditions here: when to fly</b>. The next good daylight
@@ -1755,7 +1763,7 @@ details.result-details[open] > summary{ margin-bottom: 8px; }
         no such height is safe do we try 20m, with a warning: trees,
         poles and power lines aren't in the map data. We'll
         keep you at least 20m above the tallest building OpenStreetMap
-        knows about near your route, shown in faint orange on the map —
+        knows about near your route, outlined in faint orange on the map —
         climbing over buildings is simpler and safer than weaving
         between them at low level.</li>
         <li>We apply the drone rules of the country your route starts
