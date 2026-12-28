@@ -220,7 +220,9 @@ drone takes off and lands, funnelled between buildings or sheltered by
 them, and warns when the wind there may reach the drone's wind rating, or
 the gusts 1.3× it (the rule used for every height check).
 Where OpenStreetMap has the buildings, the wind at each point comes from
-a model trained on the U-Net's value at that very point; elsewhere from
+a model learned from CFD simulations: the forecast sets the wind of the
+neighbourhood, the model how it is shared out among the buildings, and
+the turbulence behind them sets how strong the gusts are; elsewhere from
 an area model (the neighbourhood average). The result's Details can
 compare the plans with each.
 
