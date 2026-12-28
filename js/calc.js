@@ -469,6 +469,13 @@ function noSafeReasons(why, limits, rating){
   if (legs.some(function(l){ return l.buildings; })) bits.push('buildings on the route need more clearance than the heights left');
   if (legs.some(function(l){ return l.terrain; })) bits.push('the terrain changes too steeply to stay between the minimum clearance and ' + fmtLen(MAX_AGL_M) + ' above ground');
   if (!bits.length) return null;
+  // Towers right by an end: no way round keeps out of their wind.
+  var held = (g && g.towerTop) || (wd && wd.towerTop) ? why.towersAtEnds || [] : [];
+  var endNote = ['start', 'dest'].map(function(end){
+    var t = held.filter(function(b){ return b.end === end; }).sort(function(a, b){ return a.distM - b.distM; })[0];
+    return t ? ' The ' + (end === 'start' ? 'takeoff' : 'destination') + ' is ' + fmtLen(Math.round(t.distM)) + ' from a ' + fmtLen(t.height) +
+      ' tower, inside the stronger wind beside it, so no route can keep out of that wind.' : '';
+  }).join('');
   var hs = (why.out || why.back).heights;
   // Then LOW_HEIGHT_M was checked too (the engine says so).
   var low = why.low, lowNote = '';
@@ -478,7 +485,7 @@ function noSafeReasons(why, limits, rating){
       ? 'there are buildings too close to the ' + ends.join(' and the ') + ' to fly that low.'
       : 'no safe way was found that low either.');
   }
-  return { low: lowNote, bits: bits, heights: hs.length ? (hs.length > 1 ? fmtLen(hs[0]) + '–' + fmtLen(hs[hs.length - 1]) : fmtLen(hs[0])) : null };
+  return { low: endNote + lowNote, bits: bits, heights: hs.length ? (hs.length > 1 ? fmtLen(hs[0]) + '–' + fmtLen(hs[hs.length - 1]) : fmtLen(hs[0])) : null };
 }
 
 // When a leg has no flyable height: say which leg(s) and why.
