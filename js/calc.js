@@ -259,7 +259,7 @@ export function renderTowerWind(t, kept){
   el.textContent = text;
 }
 
-// The plans with the U-Net model (the wind at each point, where
+// The plans with the detailed model (the wind at each point, where
 // OpenStreetMap has the buildings) next to the area model only (the
 // neighbourhood average from GHSL), on the same route. c: the engine's
 // modelCompare, or null when there's only one model to go by.
@@ -276,10 +276,10 @@ export function renderModelCompare(c){
   var rows = [['Fastest', 'fast'], ['Least battery', 'eco']].filter(function(r){ return c.fine[r[1]] || c.area[r[1]]; }).map(function(r){
     return '<tr><th scope="row">' + r[0] + '</th><td>' + cell(c.fine[r[1]]) + '</td><td>' + cell(c.area[r[1]]) + '</td></tr>';
   }).join('');
-  body.innerHTML = '<table class="model-compare"><thead><tr><th></th><th scope="col">U-Net model</th><th scope="col">Area model only</th></tr></thead><tbody>' +
+  body.innerHTML = '<table class="model-compare"><thead><tr><th></th><th scope="col">Detailed model</th><th scope="col">Area model only</th></tr></thead><tbody>' +
     rows + '</tbody></table>' +
-    'The same route with the building effect on the wind from the U-Net model (the wind at each point, where OpenStreetMap has the buildings) ' +
-    'and from the area model only (the neighbourhood average). Time · battery · height out / back. The plans above use the U-Net model.';
+    'The same route with the building effect on the wind from the detailed model (the wind at each point, where OpenStreetMap has the buildings) ' +
+    'and from the area model only (the neighbourhood average). Time · battery · height out / back. The plans above use the detailed model.';
 }
 
 // One line on what the buildings along the route do to the wind.
